@@ -1,7 +1,7 @@
 // Automatic exponential-backoff retry hook and timeout wrapper for unreachable-server
 // recovery during session check and reconnect flows.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { NetworkError, unreachable } from "../../moot";
 
 /** Delay before the first automatic retry, in milliseconds. */
@@ -82,11 +82,12 @@ export function useRetry<T>({ ask, onAnswer, onRefused, start }: RetryOptions<T>
     stopUnlessBusy: () => false,
   });
   const handlers = useRef({ ask, onAnswer, onRefused });
-  useEffect(() => {
+  // Wire handlers and control synchronously on commit so clicks immediately after mount never hit no-ops.
+  useLayoutEffect(() => {
     handlers.current = { ask, onAnswer, onRefused };
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let gone = false;
     let trying = false; // active retry cycle until answer, refusal, or stop
     let asking = false; // mirrors busy state
