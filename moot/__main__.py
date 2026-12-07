@@ -211,8 +211,8 @@ def open_world(
         if pool is None:
             overrides = {} if max_workers is None else {"max_processes": max_workers}
             pool = stack.enter_context(make_pool(**overrides))
-        # Isolate type checks on a separate recycled pool so Monty 1.3.0's checker
-        # memory overhead does not accumulate in verb-execution workers.
+        # Isolate type checks on a small dedicated pool so process-wide typeshed memory
+        # and editor checks stay separate from verb-execution workers.
         check_pool = stack.enter_context(make_check_pool())
         # Size warm Text sessions to fit within max_workers alongside plain warm and task workers.
         runtime = Runtime(pool, check_pool=check_pool, warm_text_sessions=warm_text_room(max_workers))

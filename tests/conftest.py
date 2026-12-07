@@ -43,9 +43,9 @@ def check_pool():
 def fresh_pool():
     """Isolated Monty pool for memory-limit tests.
 
-    Monty 1.3.0 retains type-checker allocations across sessions on the same worker,
-    which would distort tight memory-limit assertions on a shared session worker.
-    Three workers cover the maximum concurrent depth of any memory-limit test.
+    Keeps tight memory-limit assertions insulated from any prior worker state on the
+    shared session pool. Three workers cover the maximum concurrent depth of any
+    memory-limit test.
     """
     with make_pool(max_processes=3) as fresh:
         yield fresh

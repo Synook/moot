@@ -108,7 +108,7 @@ async def test_turn_limit_restarts_on_host_answer_and_restore(apool):
         snap = await snap.resume({"return_value": None})
         assert snap.function_name == "suspend"
         blob = snap.dump()
-    async with apool.checkout(limits=limits) as session:
+    async with apool.checkout(limits=limits, os_policy=ELAPSED) as session:
         snap = await session.load_snapshot(blob)
         snap = await snap.resume({"return_value": None})
     assert snap.output == "ok"

@@ -21,7 +21,7 @@ Moot is a persistent, browser-based text world in the LambdaMOO tradition where 
 
 Previous Python MOOs embedded CPython and relied on trusting programmers or on `RestrictedPython`, which lacks cooperative task suspension and serializable execution frames. Monty runs untrusted Python in worker subprocesses, communicates with the host strictly via host-function traps, enforces VM-level memory and time limits, and dumps paused frames to bytes.
 
-Because Monty is actively evolving, `pydantic-monty` is pinned to an exact version (`1.3.0`) in [`pyproject.toml`](../../pyproject.toml), and only [`moot/runtime/`](../../moot/runtime/) and [`moot/world/typecheck/`](../../moot/world/typecheck/) depend on it.
+Because Monty is actively evolving, `pydantic-monty` is pinned to an exact version (`1.7.0`) in [`pyproject.toml`](../../pyproject.toml), and only [`moot/runtime/`](../../moot/runtime/) and [`moot/world/typecheck/`](../../moot/world/typecheck/) depend on it.
 
 ## Process & Threading Model
 

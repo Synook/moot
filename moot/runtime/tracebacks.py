@@ -153,7 +153,11 @@ def _verb_line(e: MontyError, frame: Frame) -> int | None:
     if tb_fn is None:
         return None
     lines = [
-        f.line for f in tb_fn() if f.filename == _VERB_INPUT and not _on_demand_line(f.line, frame.line_map)
+        f.line
+        for f in tb_fn()
+        if f.filename == _VERB_INPUT
+        and not _on_demand_line(f.line, frame.line_map)
+        and not (f.function_name == "<module>" and (f.source_line or "").strip() == ENTRY)
     ]
     if not lines:
         return None

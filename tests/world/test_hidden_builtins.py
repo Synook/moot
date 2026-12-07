@@ -397,7 +397,7 @@ def test_python_builtins_are_those_monty_provides_and_its_checker_knows(pool, se
     found = server.check_verb(lamp, "probe", source)
     assert {d["code"] for d in found} == {"unresolved-reference"}
     unknown = {re.search(r"`(\w+)`", d["message"])[1] for d in found}
-    assert "open" in unknown
+    assert "open" not in unknown
     assert typecheck.PYTHON_BUILTINS == provided - unknown
 
 

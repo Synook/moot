@@ -8,11 +8,9 @@ import time
 from dataclasses import dataclass
 
 import pytest
-from pydantic_monty import MontyRuntimeError
 
 from moot.core import build_world, make_player
 from moot.runtime import Runtime, make_check_pool, make_pool, objref
-from moot.runtime.pool import CHECKS_PER_WORKER
 from moot.runtime.prelude import PRELUDE
 from moot.runtime.rewriter import rewrite_with_map
 from moot.world import DB, Server, Store, editing, typecheck
@@ -1245,7 +1243,7 @@ def roll(words: str):
         assert [(d["code"], d["line"]) for d in found] == [(code, 5)], (line, found)
     # Importing a stdlib module unavailable in Monty reports an import diagnostic.
     [d] = check(server, w.lamp, "import string\n\ndef roll():\n    return string.digits\n")
-    assert (d["code"], d["line"]) == ("unresolved-import", 1)
+    assert (d["code"], d["line"]) == ("import-not-found", 1)
 
 
 def test_this_player_and_sys_are_known_exactly_and_other_objects_loosely(w, server):
@@ -1370,7 +1368,7 @@ def test_a_check_costs_a_few_milliseconds(w, server):
         start = time.perf_counter()
         assert server.check_verb(w.alice, "give", source + f"# {i}\n", commands) == []
         times.append(time.perf_counter() - start)
-    assert statistics.median(times) < 0.1  # typically ~3 ms per warm check
+    assert statistics.median(times) < 0.1  # typically ~30 ms per warm check
 
 
 def test_check_needs_a_verb_name_and_source(server, w):
@@ -1430,14 +1428,15 @@ def test_a_saved_verb_is_rewritten_once_for_its_check_and_its_first_run(w, pool,
 
 # -- isolated type-checker worker pool ------------------------------------------------------
 #
-# Monty 1.3.0 retains type-checker memory on a worker across subsequent sessions, causing
-# tight-budget sessions (<2 MiB) to OOM. Type checks therefore run on a dedicated worker pool.
+# Type checks run on a small dedicated worker pool so process-wide typeshed memory (~16 MiB
+# per check worker) stays out of verb-execution workers and editor checks do not contend with
+# live world commands.
 
 TYPO = "def rub():\n    notfy(player, 'hi')\n"
 
 
 def one_in_two_mib(pool) -> int:
-    """Evaluate ``1`` in ``pool`` under a 2 MiB memory limit (raises MemoryError on a dirty check worker)."""
+    """Evaluate ``1`` in ``pool`` under a 2 MiB memory limit."""
     with pool.checkout(limits={"max_memory": 2 << 20}) as session:
         return session.feed_run("1")
 
@@ -1451,7 +1450,7 @@ def lone_worker(w, check_pool):
 
 @pytest.fixture
 def lone_checker(w, pool):
-    """Server fixture with a single-worker check pool to test worker recycling after ``CHECKS_PER_WORKER``."""
+    """Server fixture with a single-worker check pool."""
     with make_check_pool(max_processes=1) as checks:
         yield Server(w.db, Runtime(pool, check_pool=checks))
 
@@ -1470,18 +1469,9 @@ def test_a_runtime_without_a_check_pool_checks_nothing_rather_than_check_on_the_
     assert one_in_two_mib(world) == 1
 
 
-def test_the_check_pool_replaces_each_worker_after_its_checks_and_checks_on(w, lone_checker):
+def test_the_check_pool_stays_clean_across_repeated_checks(w, lone_checker):
     checks = lone_checker.runtime.check_pool
-
-    def check_times(n: int) -> None:
-        for _ in range(n):
-            [d] = lone_checker.check_verb(w.lamp, "rub", TYPO)
-            assert d["code"] == "unresolved-reference"
-
-    check_times(CHECKS_PER_WORKER)  # exhaust single check worker's lifetime
-    assert one_in_two_mib(checks) == 1  # fresh replacement worker is clean
-    check_times(CHECKS_PER_WORKER - 1)  # consume remaining checks on replacement
-    assert one_in_two_mib(checks) == 1  # second replacement worker is clean
-    check_times(1)  # run one check to dirty the replacement worker
-    with pytest.raises(MontyRuntimeError, match=r"^MemoryError: "):
-        one_in_two_mib(checks)  # dirty worker now fails under 2 MiB
+    for _ in range(5):
+        [d] = lone_checker.check_verb(w.lamp, "rub", TYPO)
+        assert d["code"] == "unresolved-reference"
+    assert one_in_two_mib(checks) == 1  # Monty 1.7.0 releases checker memory on session reset

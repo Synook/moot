@@ -586,7 +586,7 @@ def use():
     out += [re.split(r'\\s*,\\s*', 'a , b,c'), re.escape('a.b'), re.fullmatch(r'(a)\\1', 'aa') is not None]
     out += [re.search(r'foo(?=bar)', 'foobar') is not None, json.dumps({'a': 1})]
     try:
-        re.search(r'(a+)+\\1b', 'a' * 30)
+        re.search(r'(a|aa)+\\1b', 'a' * 30)
         out.append('it ran on')
     except re.error:
         out.append('re.error')

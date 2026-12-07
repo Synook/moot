@@ -42,9 +42,7 @@ POOL_DEFAULTS: dict[str, Any] = {
     "checkout_timeout": 30.0,
 }
 
-# Sessions served by a type-check worker before Monty recycles it to reclaim checker memory.
-CHECKS_PER_WORKER = 32
-CHECK_POOL: dict[str, Any] = {"max_processes": 2, "max_checkouts_per_worker": CHECKS_PER_WORKER}
+CHECK_POOL: dict[str, Any] = {"max_processes": 2}
 
 
 def make_pool(**overrides: Any) -> Monty:
@@ -70,8 +68,8 @@ def warm_text_room(max_processes: int | None = None) -> int:
 def make_check_pool(**overrides: Any) -> Monty:
     """Create the dedicated ``Monty`` pool for verb type-checking (``CHECK_POOL`` plus ``overrides``).
 
-    In Monty 1.3.0, type-checking leaves memory retained inside the worker across
-    subsequent sessions. Isolating checks on a small, frequently recycled pool keeps
-    verb execution workers clean.
+    Isolating checks on a small dedicated pool keeps process-wide typeshed memory (~16 MiB
+    per check worker) out of verb-execution workers and prevents editor checks from
+    contending with live world commands.
     """
     return make_pool(**{**CHECK_POOL, **overrides})

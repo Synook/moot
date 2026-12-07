@@ -34,7 +34,7 @@ class Obj:
 """
 
 BUILTIN_STUBS = """
-# What Monty runs but its checker's builtins lack (Monty 1.3.0).
+# Python builtins and exceptions documented for players or missing from Monty 1.7.0's checker.
 class PermissionError(OSError):
     '''Raised when a verb may not do what it asks, such as `#3 may not move #5`.
 
