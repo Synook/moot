@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Moot: a ring of people gathered round a thing, with a place left open at the foot for one more. The thing
+       is mint, so the ring reads as people round something and not as a wheel round its hub. The tile is a shade
+       lighter at the top than at the foot: Safari backs an icon of one flat colour with a white tile when that
+       colour is low in contrast with its tab bar, in dark mode or over a dark page, and lets a gradient through
+       whatever its colours. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3363bc"/>
+      <stop offset="1" stop-color="#2b5bb0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+  <circle cx="32" cy="32" r="6.5" fill="#5bd1b5"/>
+  <g fill="#fff">
+    <circle cx="32" cy="12" r="4.2"/><circle cx="46.1" cy="17.9" r="4.2"/><circle cx="52" cy="32" r="4.2"/>
+    <circle cx="46.1" cy="46.1" r="4.2"/><circle cx="17.9" cy="46.1" r="4.2"/>
+    <circle cx="12" cy="32" r="4.2"/><circle cx="17.9" cy="17.9" r="4.2"/>
+  </g>
+</svg>

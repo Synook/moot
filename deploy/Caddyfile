@@ -1,0 +1,23 @@
+# Caddy in front of Moot: HTTPS for $MOOT_DOMAIN, with a certificate Caddy
+# gets and renews itself, plain HTTP redirected to it, and every request,
+# WebSockets too, passed to Moot.
+#
+# What Moot needs of a proxy is what reverse_proxy does by default, so nothing
+# here sets a request header:
+#
+# - Host passes through unchanged. Moot refuses a WebSocket handshake whose
+#   Origin is not the Host it was sent to (or X-Forwarded-Host, which Caddy
+#   sets to the same).
+# - X-Forwarded-For is the client's address. Caddy trusts no proxy in front
+#   of it, so it replaces whatever the client sent, and Moot, run with
+#   --trust-proxy (MOOT_TRUST_PROXY=1 in compose.yaml), takes the last entry
+#   as the address its limit on logins and sign-ups counts.
+# - X-Forwarded-Proto is https. Moot marks its session cookie Secure itself
+#   (MOOT_HTTPS_ONLY=1).
+
+{$MOOT_DOMAIN} {
+	encode zstd gzip
+	# Moot sets its own security headers; this one belongs to whoever serves HTTPS.
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy moot:8000
+}

@@ -1,0 +1,147 @@
+/* A list's items, or a dict's entries, a row each: its kind, its control and its buttons on one line,
+   and in a dict its key before them where there is room, or on a line of its own, with the buttons,
+   where there is not. */
+
+.collection {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.rows {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "kind control tools"
+    ". problem problem";
+  align-items: baseline;
+  gap: 0.25rem 0.35rem;
+  min-width: 0;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px dashed var(--rule);
+}
+
+.collection[data-kind="dict"] .row {
+  grid-template-areas:
+    "key key tools"
+    "kind control control"
+    ". problem problem";
+}
+
+@container (min-width: 30rem) {
+  .collection[data-kind="dict"] .row {
+    grid-template-columns: minmax(6rem, 0.4fr) 3.6rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "key kind control tools"
+      ". . problem problem";
+  }
+}
+
+.key {
+  grid-area: key;
+  min-width: 0;
+  max-width: 14rem;
+}
+
+/* Its kind, then its control, each in its place in the row. */
+.item {
+  display: contents;
+}
+
+.kind {
+  grid-area: kind;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.control {
+  grid-area: control;
+  min-width: 0;
+}
+
+.text,
+.json {
+  display: block;
+  resize: vertical;
+  line-height: 1.45;
+  field-sizing: content;
+  min-height: 2.2rem;
+  max-height: 12rem;
+}
+
+.json {
+  white-space: pre;
+  overflow: auto;
+}
+
+.number {
+  max-width: 12rem;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.2rem;
+}
+
+.check input {
+  margin: 0;
+}
+
+.tools {
+  display: inline-flex;
+  grid-area: tools;
+  justify-self: end;
+  gap: 0.15rem;
+}
+
+.tools .tool {
+  justify-content: center;
+  min-width: 1.6rem;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.problem {
+  grid-area: problem;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--error-fg);
+}
+
+.row [aria-invalid="true"] {
+  border-color: var(--bad);
+}
+
+.none {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.add .newKind {
+  width: auto;
+  padding-block: 0.25rem;
+  font-size: 0.8125rem;
+}

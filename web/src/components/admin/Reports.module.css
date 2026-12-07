@@ -1,0 +1,131 @@
+.reports {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.reports p {
+  margin: 0;
+}
+
+.sectionHead {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--bad);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  font-size: 0.875rem;
+}
+
+.item[data-resolved] {
+  border-left-color: var(--rule);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.resolved {
+  color: var(--ok);
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+}
+
+.toggle input {
+  margin: 0;
+}
+
+/* The copy of a message a report holds: set apart as a quote, its words as they were, line breaks and all. */
+.copy {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid var(--rule);
+  background: var(--bg);
+}
+
+.copyFacts {
+  font-size: 0.8125rem;
+}
+
+.copyText {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A report's number, first of its facts, in the facts' own face. */
+.number {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* What was done, once it is resolved: under a rule, as the copy of a message is, its words as they were written. */
+.note {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  border-left: 3px solid var(--ok);
+  background: var(--bg);
+  font-size: 0.875rem;
+}
+
+/* Resolve's form: a note, which may be empty, then Resolve and Cancel. */
+.resolve {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.resolve textarea {
+  resize: vertical;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.hint[data-over] {
+  color: var(--error-fg);
+  font-weight: 600;
+}

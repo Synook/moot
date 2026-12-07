@@ -1,0 +1,119 @@
+/* -- a value as the table shows it ----------------------------------------------- */
+
+.text {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.firstLine {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.marker {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border: 1px dashed var(--rule);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.json {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -- a value as it is edited ------------------------------------------------------ */
+
+.editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.editor > textarea,
+.editor > input,
+.editor > div {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* A textarea that grows with its text, where the browser can; elsewhere, its rows do. */
+.grow {
+  resize: vertical;
+  line-height: 1.45;
+  field-sizing: content;
+  min-height: 2.2rem;
+  max-height: 14rem;
+}
+
+.editor textarea.json {
+  resize: vertical;
+  line-height: 1.45;
+  white-space: pre;
+  overflow: auto;
+}
+
+.number {
+  max-width: 12rem;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1 1 100%;
+}
+
+.check input {
+  margin: 0;
+}
+
+.setTo {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.setTo select {
+  width: auto;
+  padding-block: 0.2rem;
+  font-size: 0.8125rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.buttons .link {
+  font-size: 0.8125rem;
+}
+
+.editor p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8125rem;
+}

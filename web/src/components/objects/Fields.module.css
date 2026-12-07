@@ -1,0 +1,186 @@
+.fields {
+  display: grid;
+  gap: 0.85rem;
+}
+
+/* A form's messages, folded at its end: Messages, and how many, which opens them. */
+.messages {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rule);
+}
+
+.messagesToggle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  justify-self: start;
+  padding: 0.15rem 0.4rem 0.15rem 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.messagesToggle::before {
+  content: "";
+  display: inline-block;
+  border: 0.3rem solid transparent;
+  border-left-color: currentColor;
+  border-right-width: 0;
+  align-self: center;
+}
+
+.messagesToggle[aria-expanded="true"]::before {
+  transform: rotate(90deg);
+}
+
+.messagesCount {
+  font-size: 0.8125rem;
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.field {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.head,
+.check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.45rem;
+}
+
+.check input {
+  margin: 0;
+  align-self: center;
+}
+
+.name {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.type {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Links for the field, at the end of its name's line: on a line of their own where there is no room. */
+.help {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.error {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--error-fg);
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--bad);
+}
+
+.long,
+.json {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.number {
+  max-width: 12rem;
+}
+
+.picker {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.found {
+  max-height: 12rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0.3rem 0.55rem;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  font-size: 0.875rem;
+}
+
+.found li {
+  padding: 0.1rem 0;
+}
+
+/* -- perms ----------------------------------------------------------------------- */
+
+.perms {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  font-size: 0.8125rem;
+}
+
+.perms legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.perms label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.perms label input {
+  margin: 0;
+  align-self: center;
+}
+
+.permsButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+/* A field's perms, and at their right, on the same line, the icon that opens it in the editor: a control's height. */
+.permsLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-height: var(--control);
+  margin-top: 0.3rem; /* apart from the field above it */
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.permsLine code {
+  color: var(--fg);
+}

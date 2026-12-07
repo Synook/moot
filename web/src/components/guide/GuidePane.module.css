@@ -1,0 +1,331 @@
+.pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/*
+ * The section and page lists, the search and Open in a tab, wrapped as the pane is narrow: the lists a row of their
+ * own in a column's width or a phone's, the search and the link the next; in a wider pane, one row.
+ */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--control-gap);
+  padding: 0.5rem var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.875rem;
+}
+
+.choose {
+  display: flex;
+  flex: 1 1 16rem;
+  gap: var(--control-gap);
+  min-width: 0;
+}
+
+.list {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.search {
+  display: flex;
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.out {
+  flex: none;
+  margin-left: auto;
+  font-size: 0.8125rem;
+}
+
+/* The page, and over it, while the search lists what it found, that list. */
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.results {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem 0 calc(1rem + var(--home-bar, 0px));
+  background: var(--bg);
+  font-size: 0.9375rem;
+}
+
+.results > p {
+  margin: 0;
+  padding: 0.5rem var(--gutter);
+}
+
+.results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  min-height: var(--control);
+  padding: 0.35rem var(--gutter);
+  cursor: pointer;
+}
+
+.results li[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+
+@media (hover: hover) {
+  .results li:hover {
+    background: var(--accent-soft);
+  }
+}
+
+.builtin {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.where {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* The guide, under its links, to the pane's foot, with room there for a phone's home bar (Workspace.module.css). */
+.scroller {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem var(--gutter) calc(2rem + var(--home-bar, 0px));
+}
+
+.scroller > p {
+  margin: 0;
+}
+
+/* A reference page's filter, after its title: its box, then the checkbox and how many entries it keeps, wrapped. */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem var(--control-gap);
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.filter input[type="search"] {
+  flex: 1 1 100%;
+}
+
+.wide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.filter .count {
+  margin: 0 0 0 auto;
+  color: var(--muted);
+}
+
+/* A guide, as the server's stylesheet sets one, at the pane's size. */
+.guide {
+  max-width: 46rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.guide h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+.guide h2 {
+  margin: 1.75rem 0 0.5rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 1.15rem;
+}
+
+.guide h3,
+.guide h4 {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.guide p,
+.guide ul,
+.guide ol,
+.guide pre,
+.guide table,
+.guide blockquote {
+  margin: 0 0 0.75rem;
+}
+
+.guide ul,
+.guide ol {
+  padding-left: 1.3rem;
+}
+
+.guide li + li {
+  margin-top: 0.2rem;
+}
+
+.guide a {
+  color: var(--accent);
+}
+
+.guide code {
+  padding: 0.05em 0.3em;
+  border-radius: 4px;
+  background: var(--bg-sunken);
+  font-size: 0.875em;
+}
+
+/* Code, which scrolls sideways if it must: up and down, the guide scrolls as ever. */
+.guide pre {
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+.guide pre code {
+  padding: 0;
+  background: none;
+}
+
+.guide table {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.guide th,
+.guide td {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.guide blockquote {
+  padding: 0.1rem 0.9rem;
+  border-left: 3px solid var(--rule);
+  color: var(--muted);
+}
+
+.guide hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* Where the page is: links to every guide and to its section. */
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 0.25rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.crumbs li + li::before {
+  content: "›" / "";
+  padding: 0 0.4rem;
+}
+
+.crumbs a {
+  color: var(--accent);
+}
+
+/* The page's contents, after its title: its headings, those of level 3 under theirs. */
+.toc {
+  margin: 0 0 1rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.toc summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.toc[open] summary {
+  margin-bottom: 0.3rem;
+}
+
+.toc ul,
+.toc ol {
+  margin: 0;
+  padding-left: 1rem;
+  list-style: none;
+}
+
+.toc > nav > ul,
+.toc > nav > ol {
+  padding-left: 0;
+}
+
+.toc li + li {
+  margin-top: 0.15rem;
+}
+
+/* The pages before and after, at the page's foot, one each side, each a row of its own when the pane is narrow. */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 46rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.prev,
+.next {
+  display: grid;
+  flex: 1 1 12rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.direction {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+@media (hover: hover) {
+  .prev:hover,
+  .next:hover {
+    border-color: var(--accent);
+  }
+}

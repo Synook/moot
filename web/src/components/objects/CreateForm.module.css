@@ -1,0 +1,75 @@
+.form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.form p {
+  margin: 0;
+}
+
+.head {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+}
+
+.head h2 {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.head p {
+  font-size: 0.875rem;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.where {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.875rem;
+}
+
+.where legend {
+  padding: 0;
+  margin-bottom: 0.15rem;
+}
+
+.where label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.where input {
+  margin: 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* What stays someone else's on the copy, above Create: a line for each owner, in a box of its own. */
+.kept {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.kept code {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}

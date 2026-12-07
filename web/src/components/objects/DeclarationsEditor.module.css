@@ -1,0 +1,217 @@
+/* An object's declarations as a table: a column each for the name, the type, the description and
+   the default where the editor is wide; where it is narrow, as the browse column usually is, each
+   row a card of them, the name and the type side by side, each with its heading above it. */
+
+.editor {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  font-size: 0.875rem;
+}
+
+.editor p {
+  margin: 0;
+}
+
+.intro,
+.none {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.wrap {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  padding: 0.3rem 0.35rem 0.3rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.name {
+  width: 20%;
+}
+
+.type {
+  width: 18%;
+}
+
+.default {
+  width: 26%;
+}
+
+.tools {
+  width: 5.5rem;
+  white-space: nowrap;
+}
+
+@container (max-width: 34rem) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.35rem 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .table td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .description,
+  .default {
+    grid-column: 1 / -1;
+  }
+
+  .tools {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+.table :is(input, select, textarea).field {
+  padding: 0.3rem 0.45rem;
+}
+
+.table select.field {
+  padding-inline-end: 0.2rem;
+}
+
+.number {
+  max-width: 10rem;
+}
+
+.long {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+}
+
+.check input {
+  margin: 0;
+}
+
+.withDefault {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.2rem 0.4rem;
+}
+
+.withDefault > .problem {
+  grid-column: 1 / -1;
+}
+
+.noDefault {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding-top: 0.3rem;
+}
+
+.marker {
+  padding: 0 0.4rem;
+  border: 1px dashed var(--rule);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.tools .tool {
+  justify-content: center;
+  min-width: 1.6rem;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.tools .tool + .tool {
+  margin-left: 0.15rem;
+}
+
+.problem {
+  margin-top: 0.15rem !important;
+  font-size: 0.8125rem;
+  color: var(--error-fg);
+}
+
+/* Under a name that ends in _msg: that a form lists it under Messages, where it would otherwise be hard to find. */
+.hint {
+  margin-top: 0.15rem !important;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.table [aria-invalid="true"] {
+  border-color: var(--bad);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.status {
+  font-size: 0.875rem;
+}
+
+.status[data-tone="error"] {
+  color: var(--error-fg);
+}
+
+.status[data-tone="busy"] {
+  color: var(--muted);
+}
