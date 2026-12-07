@@ -16,7 +16,7 @@ See [docs/design.md](docs/design.md) for architecture and rationale, [docs/host-
 
 ## Security & Architecture Invariants
 
-- **Monty version pinning**: `pydantic-monty` is pinned to an exact version (`1.3.0`). Bump it deliberately in its own PR and re-run the entire test suite (including `tests/runtime/test_monty_contract.py`).
+- **Monty version pinning**: `pydantic-monty` is pinned to an exact version (`1.7.0`). Bump it deliberately in its own PR and re-run the entire test suite (including `tests/runtime/test_monty_contract.py`).
 - **Host functions are the security boundary**: Untrusted player code can only reach the world through host functions. Keep the host API minimal, validate all arguments, and enforce permission checks on every operation.
 - **Sandbox values**: Only JSON values, object references (`{"__obj__": id}`), and `Text` values (`{"__text__": [parts]}`) cross the sandbox boundary.
 - **Prelude builtins**: Every new prelude builtin must also be declared in `BUILTIN_STUBS` (`moot/runtime/stubs.py`) and given a multi-word name unlikely to collide with player variables (e.g., `make_text`, `name_of`, `english_list`).

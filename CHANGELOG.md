@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- Upgraded `pydantic-monty` from `1.3.0` to `1.7.0` (pipelined session setup, compact ~50% smaller snapshots with automatic `1.3.0` snapshot loading, interpreter and string fast paths, type-checker memory release on session reset, sandbox hardening, and `decimal`/`statistics` stdlib support).
 - Upgraded build and CI Node.js target from 22 LTS to 26 LTS (`Dockerfile`, CI workflow, and `web/package.json`).
 - Updated Python, web client, and GitHub Actions dependencies.
 

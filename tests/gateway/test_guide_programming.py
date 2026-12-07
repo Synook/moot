@@ -161,8 +161,10 @@ def test_each_module_the_programming_guide_lists_imports_in_a_verb_and_each_it_s
     said = section("programming", "Python's modules")
     working = listed_modules(said, "These modules work in a verb: ")
     missing = listed_modules(said, "These common ones are missing: ")
-    assert {"random", "time", "datetime", "re", "math", "json"} <= set(working) and len(working) >= 18
-    assert {"string", "textwrap", "statistics", "operator", "heapq", "uuid"} <= set(missing)
+    assert {"random", "time", "datetime", "re", "math", "json", "decimal", "statistics"} <= set(
+        working
+    ) and len(working) >= 20
+    assert {"string", "textwrap", "operator", "heapq", "uuid"} <= set(missing)
     for name in working:
         source = f"import {name}\n\ndef probe():\n    return type({name}).__name__\n"
         assert server.check_verb(alice, "probe", source) == [], name
@@ -172,7 +174,7 @@ def test_each_module_the_programming_guide_lists_imports_in_a_verb_and_each_it_s
     for name in missing:
         source = f"def probe():\n    import {name}\n"
         [marked] = server.check_verb(alice, "probe", source)
-        assert marked["code"] == "unresolved-import", name
+        assert marked["code"] == "import-not-found", name
         db.add_verb(alice, "probe", source, owner=alice, perms="rx")
         kind, report = server.command(alice, alice, "probe")
         assert kind == "error" and report.split("\n")[-1].startswith("ModuleNotFoundError"), (name, report)

@@ -168,12 +168,19 @@ def test_a_traceback_leaves_out_the_runtimes_frames_and_keeps_the_verbs(runtime)
     ]
     kind, text = host.run("top")
     assert kind == "error" and 'File "top", line 1, in <module>' in text and "<prelude>" not in text
-    # Wrong argument count points to the verb's def line.
+    # Wrong argument count at verb entry points at the synthetic ENTRY call, which is trimmed out;
+    # wrong argument count on an internal call points at the call site inside the verb.
     task = host.task("two", 5)
     kind, text = runtime.run(task, host)
-    assert kind == "error" and task.error_line == 1
-    assert text.split("\n")[1:3] == ['  File "two", line 1, in <module>', "    def two():"]
-    assert text.endswith("TypeError: two() takes 0 positional arguments but 1 was given")
+    assert kind == "error" and task.error_line is None
+    assert text == "TypeError: two() takes 0 positional arguments but 1 was given"
+    inner_bad = FakeHost(
+        runtime, {"call": "def call():\n    return helper(5)\n\ndef helper():\n    return 1\n"}
+    )
+    inner_task = inner_bad.task("call")
+    kind, text = runtime.run(inner_task, inner_bad)
+    assert kind == "error" and inner_task.error_line == 2
+    assert '  File "call", line 2, in call\n    return helper(5)' in text
     assert _trim("Traceback (most recent call last):\nTypeError: x") == "TypeError: x"  # No frames left.
 
 

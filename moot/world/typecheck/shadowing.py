@@ -18,17 +18,18 @@ from moot.world.typecheck.stubs import (
 
 # -- builtin shadowing detection ------------------------------------------------------------------------
 
-# Callable Python builtins provided by Monty 1.3.0 and known to ty (excluding constants like
-# None/Ellipsis/NotImplemented and unsupported builtins like open). Verified by test_hidden_builtins.py.
+# Callable Python builtins provided by Monty 1.7.0 and known to ty (excluding constants like
+# None/Ellipsis/NotImplemented). Verified by test_hidden_builtins.py.
 PYTHON_BUILTINS = frozenset(
     """
-    ArithmeticError AssertionError AttributeError BaseException Exception FileNotFoundError ImportError
-    IndexError KeyError KeyboardInterrupt LookupError MemoryError ModuleNotFoundError NameError
-    NotImplementedError OSError OverflowError PermissionError RecursionError RuntimeError StopIteration
-    SyntaxError SystemExit TimeoutError TypeError UnboundLocalError UnicodeDecodeError ValueError
-    ZeroDivisionError abs all any bin bool bytes chr complex dict divmod enumerate eval exec filter float
-    format frozenset getattr hasattr hash hex id int isinstance iter len list locals map max min next object
-    oct ord pow print property range repr reversed round set setattr slice sorted str sum tuple type zip
+    ArithmeticError AssertionError AttributeError BaseException Exception FileExistsError
+    FileNotFoundError ImportError IndexError IsADirectoryError KeyError KeyboardInterrupt LookupError
+    MemoryError ModuleNotFoundError NameError NotADirectoryError NotImplementedError OSError
+    OverflowError PermissionError RecursionError RuntimeError StopIteration SyntaxError SystemExit
+    TimeoutError TypeError UnboundLocalError UnicodeDecodeError ValueError ZeroDivisionError abs all
+    any bin bool bytes chr complex dict divmod enumerate eval exec filter float format frozenset
+    getattr hasattr hash hex id int isinstance iter len list locals map max min next object oct open
+    ord pow print property range repr reversed round set setattr slice sorted str sum tuple type zip
     """.split()
 )
 

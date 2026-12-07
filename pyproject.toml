@@ -22,7 +22,7 @@ dependencies = [
     "httpx2==2.17.1",  # authlib's HTTP client, to the provider: pinned with it
     "itsdangerous>=2.2.0",
     "mistune==3.4.0",  # markdown, for the guides: pinned, as the client's dependencies are
-    "pydantic-monty==1.3.0",
+    "pydantic-monty==1.7.0",
     "ruff==0.17.6",  # formats verbs for the editor (moot.world.formatting): pinned, as it parses players' code
     "starlette>=1.10.0",
     "uvicorn[standard]>=0.54.0",

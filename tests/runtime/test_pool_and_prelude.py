@@ -8,7 +8,6 @@ import re
 import sys
 
 import pytest
-from pydantic_monty import MontyRuntimeError
 from runtime_helpers import (
     BUDGET_ERROR,
     BURN,
@@ -61,14 +60,13 @@ def test_a_runtime_keeps_only_the_warm_text_sessions_a_pool_has_room_for():
     assert pool_module.warm_text_room() == engine.DEFAULT_WARM_TEXT_SESSIONS == 3
 
 
-def test_make_check_pool_is_make_pool_with_two_workers_each_replaced_after_a_few_dozen_sessions(monkeypatch):
+def test_make_check_pool_is_make_pool_with_two_workers(monkeypatch):
     made = []
     monkeypatch.setattr(pool_module, "Monty", lambda **kwargs: made.append(kwargs))
     make_check_pool()
     make_check_pool(max_processes=1)
-    defaults = {"min_processes": 1, "checkout_timeout": 30.0, "max_checkouts_per_worker": 32}
+    defaults = {"min_processes": 1, "checkout_timeout": 30.0}
     assert made == [{**defaults, "max_processes": 2}, {**defaults, "max_processes": 1}]
-    assert pool_module.CHECKS_PER_WORKER == 32
 
 
 class ImportSpy:
@@ -83,7 +81,7 @@ class ImportSpy:
 
 
 def test_a_missing_opentelemetry_is_not_searched_for_at_each_feed(runtime, monkeypatch):
-    # Monty 1.3.0 imports opentelemetry.context on every feed_start and load_snapshot. Caching None in
+    # Monty 1.7.0 imports opentelemetry.context on every feed_start and load_snapshot. Caching None in
     # sys.modules avoids repeated meta_path lookups across 3 frame starts + 1 parked reload.
     if sys.modules.get("opentelemetry.context", True) is not None:
         pytest.skip("opentelemetry is installed, and imported as Monty asks for it")
@@ -121,10 +119,10 @@ def test_skip_absent_stands_none_for_a_module_that_cannot_be_found_and_leaves_th
     assert sys.modules["json"] is json
 
 
-def test_a_worker_charges_its_later_sessions_for_its_type_checks():
-    # Contract check explaining why type checks run on a dedicated recycled pool (and why memory-limit
-    # tests use fresh_pool): Monty 1.3.0 retains ~3.3 MB of type-checker allocations on a worker across
-    # subsequent sessions. If this fails after a Monty upgrade, type checks may share the main pool again.
+def test_a_worker_releases_its_type_checker_memory_for_later_sessions():
+    # Contract check: Monty 1.7.0 drops the type checker on session reset so later tight-budget sessions
+    # on the same worker stay clean. (make_check_pool still isolates checks so verb workers avoid loading
+    # process-wide typeshed RSS.)
     with make_pool(max_processes=1) as one:
 
         def plain():
@@ -134,10 +132,7 @@ def test_a_worker_charges_its_later_sessions_for_its_type_checks():
         assert plain() == 1
         with one.checkout(type_check=True) as session:
             session.feed_run("x: int = 1")
-        with pytest.raises(
-            MontyRuntimeError, match=r"^MemoryError: memory limit exceeded: \d+ bytes > 2097152 bytes$"
-        ):
-            plain()
+        assert plain() == 1
 
 
 @pytest.mark.parametrize(
@@ -772,7 +767,7 @@ def test_a_verb_that_reaches_a_rare_builtin_without_naming_it_has_it(runtime, so
     ],
 )
 def test_code_reaches_no_global_unnamed_but_by_eval_exec_or_locals(runtime, source):
-    # Contract check for prelude.DYNAMIC in Monty 1.3.0: if a future Monty release enables any of these
+    # Contract check for prelude.DYNAMIC in Monty 1.7.0: if a future Monty release enables any of these
     # reflective global lookups, add it to DYNAMIC so slim frames cannot miss hidden builtins.
     kind, text = FakeHost(runtime, {"v": source}).run("v")
     assert kind == "error"

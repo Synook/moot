@@ -171,11 +171,12 @@ verb. It marks `random(6)` too, because `random` is not a builtin.
 
 These modules work in a verb: `random`, `time`, `datetime`, `re`, `math`,
 `json`, `itertools`, `functools`, `collections`, `copy`, `bisect`, `hashlib`,
-`base64`, `binascii`, `csv`, `unicodedata`, `dataclasses` and `typing`.
+`base64`, `binascii`, `csv`, `unicodedata`, `dataclasses`, `decimal`,
+`statistics` and `typing`.
 
-These common ones are missing: `string`, `textwrap`, `statistics`,
-`operator`, `heapq`, `enum`, `decimal`, `fractions` and `uuid`. An import of
-one fails with a ModuleNotFoundError.
+These common ones are missing: `string`, `textwrap`, `operator`, `heapq`,
+`enum`, `fractions` and `uuid`. An import of one fails with a
+ModuleNotFoundError.
 
 - `random.randint(1, 6)` is a whole number from 1 to 6, both included.
   `random.random()` is a float from 0 up to 1. `random.choice(items)` picks
