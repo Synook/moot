@@ -1,6 +1,8 @@
 // Unit tests for useRetry timeout and minimum in-flight display behavior using
 // fake timers. Checking, Left, and LoggingOut cover end-to-end screen flows.
 
+import { createElement, useState } from "react";
+import { createRoot } from "react-dom/client";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, NetworkError, unreachable } from "../../moot";
@@ -176,5 +178,46 @@ describe("useRetry", () => {
     window.dispatchEvent(new Event("online"));
     await tick(4 * FIRST_CHECK_RETRY);
     expect(ask).toHaveBeenCalledTimes(1);
+  });
+
+  it("answers now() and stopUnlessBusy() right after DOM commit, before passive effects run", async () => {
+    const ask = vi.fn(() => new Promise<string>(() => {}));
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    let retry!: ReturnType<typeof useRetry<string>>;
+    let show!: () => void;
+    function Child() {
+      retry = useRetry({ ask, onAnswer: vi.fn(), onRefused: vi.fn(), start: "idle" });
+      return createElement("p", { role: "alert" }, "failed");
+    }
+    function Parent() {
+      const [shown, setShown] = useState(false);
+      show = () => setShown(true);
+      return shown ? createElement(Child) : null;
+    }
+    try {
+      await act(async () => {
+        root.render(createElement(Parent));
+      });
+      // Mirror findByRole's MutationObserver firing right after DOM commit, before React's passive effects.
+      const observed = new Promise<void>((resolve) => {
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          resolve();
+        });
+        observer.observe(host, { childList: true, subtree: true });
+      });
+      show();
+      await observed;
+      expect(retry.stopUnlessBusy()).toBe(true);
+      retry.now();
+      expect(ask).toHaveBeenCalledTimes(1);
+    } finally {
+      await act(async () => {
+        root.unmount();
+      });
+      host.remove();
+    }
   });
 });
