@@ -17,7 +17,7 @@ classifiers = [
     "Topic :: Games/Entertainment :: Multi-User Dungeons (MUD)",
 ]
 dependencies = [
-    "authlib==1.9.1",  # OpenID Connect and OAuth 2 sign-in: pinned, as it checks who someone is
+    "authlib==1.9.11",  # OpenID Connect and OAuth 2 sign-in: pinned, as it checks who someone is
     "google-re2==1.1.20251105",  # command slots' regular expressions (moot.world.regex): pinned, as it runs them
     "httpx2==2.16.0",  # authlib's HTTP client, to the provider: pinned with it
     "itsdangerous>=2.2.0",
