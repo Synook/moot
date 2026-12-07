@@ -19,7 +19,7 @@ classifiers = [
 dependencies = [
     "authlib==1.9.11",  # OpenID Connect and OAuth 2 sign-in: pinned, as it checks who someone is
     "google-re2==1.1.20251105",  # command slots' regular expressions (moot.world.regex): pinned, as it runs them
-    "httpx2==2.17.1",  # authlib's HTTP client, to the provider: pinned with it
+    "httpx2==2.18.0",  # authlib's HTTP client, to the provider: pinned with it
     "itsdangerous>=2.2.0",
     "mistune==3.4.0",  # markdown, for the guides: pinned, as the client's dependencies are
     "pydantic-monty==1.7.0",
