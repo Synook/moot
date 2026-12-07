@@ -9,7 +9,7 @@
 # deploy/docker-entrypoint.sh initializes a fresh world on first boot and maps
 # environment variables to `moot serve` flags. See docs/deploy.md for Docker Compose + Caddy.
 
-FROM node:22-trixie-slim AS web
+FROM node:26-trixie-slim AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund

@@ -24,6 +24,10 @@ updates:
     directory: "/web"
     schedule:
       interval: "weekly"
+    ignore:
+      # Match @types/node major version to the Node.js LTS line in Dockerfile and ci.yml.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       web:
         patterns: ["*"]

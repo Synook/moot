@@ -5,7 +5,7 @@ Thanks for your interest in contributing to Moot! This guide covers local setup,
 ## Prerequisites
 
 - **Python 3.12+** and [uv](https://docs.astral.sh/uv/)
-- **Node.js 22+** and npm (for the web client in `web/`)
+- **Node.js 26+** and npm (for the web client in `web/`)
 
 ## Local Setup
 
