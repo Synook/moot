@@ -1,7 +1,7 @@
 // Unit tests for useRetry timeout and minimum in-flight display behavior using
 // fake timers. Checking, Left, and LoggingOut cover end-to-end screen flows.
 
-import { createElement, useState } from "react";
+import { StrictMode, createElement, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -180,15 +180,17 @@ describe("useRetry", () => {
     expect(ask).toHaveBeenCalledTimes(1);
   });
 
-  it("answers now() and stopUnlessBusy() right after DOM commit, before passive effects run", async () => {
-    const ask = vi.fn(() => new Promise<string>(() => {}));
+  it("answers now() and stopUnlessBusy() right after DOM commit, and finishes under StrictMode", async () => {
+    const refused = new ApiError(500, "That did not work. The server answered 500.", undefined);
+    const ask = vi.fn<RetryOptions<string>["ask"]>().mockRejectedValue(refused);
+    const onRefused = vi.fn();
     const host = document.createElement("div");
     document.body.appendChild(host);
     const root = createRoot(host);
     let retry!: ReturnType<typeof useRetry<string>>;
     let show!: () => void;
     function Child() {
-      retry = useRetry({ ask, onAnswer: vi.fn(), onRefused: vi.fn(), start: "idle" });
+      retry = useRetry({ ask, onAnswer: vi.fn(), onRefused, start: "idle" });
       return createElement("p", { role: "alert" }, "failed");
     }
     function Parent() {
@@ -197,10 +199,11 @@ describe("useRetry", () => {
       return shown ? createElement(Child) : null;
     }
     try {
+      fakeClock();
       await act(async () => {
-        root.render(createElement(Parent));
+        root.render(createElement(StrictMode, null, createElement(Parent)));
       });
-      // Mirror findByRole's MutationObserver firing right after DOM commit, before React's passive effects.
+      // Mirror findByRole's MutationObserver firing right after DOM commit, before React's passive/StrictMode pass.
       const observed = new Promise<void>((resolve) => {
         const observer = new MutationObserver(() => {
           observer.disconnect();
@@ -213,6 +216,10 @@ describe("useRetry", () => {
       expect(retry.stopUnlessBusy()).toBe(true);
       retry.now();
       expect(ask).toHaveBeenCalledTimes(1);
+      // Let StrictMode's simulated unmount/remount and SHORTEST_TRY settle.
+      await tick(SHORTEST_TRY);
+      expect(onRefused).toHaveBeenCalledExactlyOnceWith(refused);
+      expect(retry.busy).toBe(false);
     } finally {
       await act(async () => {
         root.unmount();

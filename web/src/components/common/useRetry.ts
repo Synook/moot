@@ -72,10 +72,19 @@ export function withTimeLimit<T>(ask: (signal: AbortSignal) => Promise<T>): Prom
   });
 }
 
+interface ActiveAttempt<T> {
+  promise: Promise<T>;
+  hold: boolean;
+}
+
 export function useRetry<T>({ ask, onAnswer, onRefused, start }: RetryOptions<T>): Retry {
   const [retrying, setRetrying] = useState(start === "waiting");
   const [busy, setBusy] = useState(false);
-  const pending = useRef<Promise<T> | null>(null); // shared across StrictMode effect remounts
+  const pending = useRef<Promise<T> | null>(null); // shared across StrictMode effect remounts and stop/restart races
+  const active = useRef<ActiveAttempt<T> | null>(null); // survives StrictMode remounts if now() ran right after commit
+  const backoff = useRef<number | null>(null); // pending retry delay to restore on StrictMode remount
+  const initialized = useRef(false);
+  const lastStart = useRef(start);
   const control = useRef<Pick<Retry, "now" | "stop" | "stopUnlessBusy">>({
     now: () => {},
     stop: () => {},
@@ -88,6 +97,13 @@ export function useRetry<T>({ ask, onAnswer, onRefused, start }: RetryOptions<T>
   });
 
   useLayoutEffect(() => {
+    if (lastStart.current !== start) {
+      lastStart.current = start;
+      initialized.current = false;
+      active.current = null;
+      backoff.current = null;
+    }
+
     let gone = false;
     let trying = false; // active retry cycle until answer, refusal, or stop
     let asking = false; // mirrors busy state
@@ -102,20 +118,28 @@ export function useRetry<T>({ ask, onAnswer, onRefused, start }: RetryOptions<T>
      * double-effects or stop/restart races. Holds early failures for SHORTEST_TRY
      * unless hold is false.
      */
-    function attempt(hold = true) {
+    function attempt(hold = true, resume?: ActiveAttempt<T>) {
       timer = undefined;
+      backoff.current = null;
       asking = true;
       setBusy(true);
       clearTimeout(shortest);
       shortest = hold ? setTimeout(grown, SHORTEST_TRY) : undefined;
-      let asked = pending.current;
-      if (asked === null) {
-        const mine = withTimeLimit(handlers.current.ask);
-        const settled = () => {
-          if (pending.current === mine) pending.current = null;
-        };
-        mine.then(settled, settled);
-        pending.current = asked = mine;
+      let asked: Promise<T>;
+      if (resume) {
+        asked = resume.promise;
+      } else {
+        let existing = pending.current;
+        if (existing === null) {
+          const mine = withTimeLimit(handlers.current.ask);
+          const settled = () => {
+            if (pending.current === mine) pending.current = null;
+          };
+          mine.then(settled, settled);
+          pending.current = existing = mine;
+        }
+        asked = existing;
+        active.current = { promise: asked, hold };
       }
       const thisRun = run;
       const current = () => !gone && thisRun === run;
@@ -124,6 +148,7 @@ export function useRetry<T>({ ask, onAnswer, onRefused, start }: RetryOptions<T>
           if (!current()) return;
           clearTimeout(shortest);
           shortest = undefined;
+          active.current = null;
           trying = asking = false;
           setBusy(false);
           setRetrying(false);
@@ -149,6 +174,7 @@ export function useRetry<T>({ ask, onAnswer, onRefused, start }: RetryOptions<T>
     /** Finish the current attempt now, or once SHORTEST_TRY has elapsed. */
     function end(show: () => void) {
       held = () => {
+        active.current = null;
         asking = false;
         setBusy(false);
         show();
@@ -166,6 +192,7 @@ export function useRetry<T>({ ask, onAnswer, onRefused, start }: RetryOptions<T>
 
     /** Schedule the next retry and double the backoff up to LAST_CHECK_RETRY. */
     function later() {
+      backoff.current = wait;
       timer = setTimeout(attempt, wait);
       wait = Math.min(wait * 2, LAST_CHECK_RETRY);
     }
@@ -175,6 +202,7 @@ export function useRetry<T>({ ask, onAnswer, onRefused, start }: RetryOptions<T>
       if (asking) return;
       trying = true;
       clearTimeout(timer);
+      backoff.current = null;
       wait = FIRST_CHECK_RETRY;
       attempt(hold);
     }
@@ -189,6 +217,8 @@ export function useRetry<T>({ ask, onAnswer, onRefused, start }: RetryOptions<T>
 
     function stop() {
       run++;
+      active.current = null;
+      backoff.current = null;
       trying = asking = false;
       clearTimeout(timer);
       clearTimeout(shortest);
@@ -207,12 +237,24 @@ export function useRetry<T>({ ask, onAnswer, onRefused, start }: RetryOptions<T>
     control.current = { now: () => now(), stop, stopUnlessBusy };
     window.addEventListener("online", nudged);
     document.addEventListener("visibilitychange", shown);
-    // Initial "now" check renders no busy state, so show failures immediately.
-    if (start === "now") now(false);
-    else if (start === "waiting") {
-      // retrying is already initialized to true for "waiting".
+    if (active.current !== null) {
+      // Resume an attempt started before a StrictMode simulated unmount/remount.
       trying = true;
+      attempt(active.current.hold, active.current);
+    } else if (backoff.current !== null) {
+      // Restore a scheduled retry timer cleared by a StrictMode simulated unmount/remount.
+      trying = true;
+      wait = backoff.current;
       later();
+    } else if (!initialized.current) {
+      initialized.current = true;
+      // Initial "now" check renders no busy state, so show failures immediately.
+      if (start === "now") now(false);
+      else if (start === "waiting") {
+        // retrying is already initialized to true for "waiting".
+        trying = true;
+        later();
+      }
     }
     return () => {
       gone = true;
