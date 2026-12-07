@@ -28,6 +28,9 @@ updates:
       # Match @types/node major version to the Node.js LTS line in Dockerfile and ci.yml.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7.0 has no JS compiler API, so typescript-eslint requires <6.1.0 until 7.1.
+      - dependency-name: "typescript"
+        versions: ["7.0.x"]
     groups:
       web:
         patterns: ["*"]
