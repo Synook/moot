@@ -16,7 +16,7 @@ Player code runs inside [Monty](https://github.com/pydantic/monty), Pydantic's s
 
 ## Quick Start
 
-Requires **Python 3.12+**, [uv](https://docs.astral.sh/uv/), and **Node.js 22+** (to build the web client).
+Requires **Python 3.12+**, [uv](https://docs.astral.sh/uv/), and **Node.js 26+** (to build the web client).
 
 ```bash
 # Install backend dependencies and build the browser client
