@@ -1,0 +1,257 @@
+/* The account menu: the player's name in the header, and what it opens. */
+.menu {
+  position: relative;
+  min-width: 0;
+}
+
+.toggle {
+  max-width: 100%;
+  min-height: var(--control);
+  padding: 0.05rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toggle::after {
+  content: "";
+  display: inline-block;
+  margin-left: 0.35rem;
+  border: 0.25rem solid transparent;
+  border-top-color: currentColor;
+  border-bottom-width: 0;
+  vertical-align: 0.15em;
+}
+
+.toggle[aria-expanded="true"] {
+  border-color: var(--rule);
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    border-color: var(--rule);
+  }
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 0.6rem;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2 * var(--gutter)));
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  font-size: 0.875rem;
+}
+
+.how {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Their grant and quota, under how they log in. */
+.about {
+  margin: -0.35rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.notice {
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.notice[data-tone="ok"] {
+  background: var(--accent-soft);
+}
+
+.notice[data-tone="error"] {
+  background: var(--error-bg);
+  color: var(--error-fg);
+}
+
+.actions,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.actions a {
+  text-decoration: none;
+}
+
+/* Remove password, a link beside the buttons. */
+.actions :global(.link) {
+  align-self: center;
+}
+
+.password {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.password label {
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
+.password .buttons {
+  margin-top: 0.4rem;
+}
+
+.password :global(.problem) {
+  margin: 0.25rem 0 0;
+}
+
+/* What removing the password means: how the account signs in from then on. */
+.means {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* The player's pronouns: what they are, and the chooser they open. */
+.pronouns {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.pronounsToggle {
+  justify-self: start;
+  text-align: left;
+}
+
+.choices {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  padding: 0;
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+}
+
+.password .choices label {
+  margin-top: 0;
+  color: var(--fg);
+}
+
+.word {
+  display: grid;
+  gap: 0.1rem;
+}
+
+/* The account's passkeys: each with when it was added and last used, and Remove; then Add a passkey. */
+.passkeys {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.passkeys :global(.problem) {
+  margin: 0;
+}
+
+.subhead {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.passkeyList {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passkeyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.passkeyName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.passkeyRow :global(.link) {
+  margin-left: auto;
+}
+
+/* The foot, one row: Log out at the right, and which Moot this is at the left, discreetly. */
+.foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.version {
+  margin: 0 auto 0 0;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+/*
+ * Delete account, apart from everything else: after Log out, a gap and a rule, at the left, where Log out is at the
+ * right, so that a thumb on its way to Log out, or a slip past it, never reaches it.
+ */
+.apart {
+  width: 100%;
+  margin: 0.9rem 0 0;
+  border: 0;
+  border-top: 1px dashed var(--rule);
+}
+
+.danger {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Narrow screens: below the header's line it is on, across the screen but its gutters, beyond a phone's notch. */
+@media (max-width: 1000px) {
+  .popover {
+    position: fixed;
+    top: auto;
+    right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
+    left: calc(var(--gutter) + env(safe-area-inset-left, 0px));
+    width: auto;
+    max-width: none;
+    margin-top: 0.35rem;
+  }
+}

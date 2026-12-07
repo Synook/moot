@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a bug in Moot
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! For security vulnerabilities (sandbox escapes, permission bypasses, auth bugs), please use **GitHub Private Vulnerability Reporting** instead of opening a public issue.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include commands, verb code, or API calls needed to reproduce the issue.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Moot version or commit
+      placeholder: e.g. v0.1.0 or commit SHA
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: OS, Python version, browser (if UI bug)

@@ -1,0 +1,917 @@
+/*
+ * The pane: the search box and its toggles at the top, and under them the body, which is the object
+ * shown (or the form for a new object), scrolling on its own. The listing opens over the body, as a
+ * popover under the search, scrolling on its own too, so that the object keeps its place under it.
+ */
+.browser {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  container-type: inline-size;
+  font-size: 0.9375rem;
+}
+
+.browser p {
+  margin: 0;
+}
+
+.top {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--control-gap);
+  padding: 0.75rem var(--gutter) 0.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+/*
+ * The rule under the search, drawn again over its border, and 2px of the pane's background under it, over the top
+ * of the view, above what scrolls in it (the search is above the view: z-index). The search is as tall as its text
+ * and padding make it, so the view starts part of the way through a device pixel (at 173.3px, say). Chromium
+ * clips what scrolls in the view from the pixel that edge is in, but draws the view's sticky header from the next
+ * one down, so that pixel showed a sliver of what had scrolled under the header, at most zooms. The header's own
+ * background cannot reach it, clipped as it is from that next pixel, and a shadow beside the border would let a
+ * little through where their edges meet in the pixel: one box, opaque, covers it. 2px is a device pixel at half
+ * zoom.
+ */
+.top::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  height: 3px;
+  background: linear-gradient(var(--rule) 1px, var(--bg) 1px);
+  pointer-events: none;
+}
+
+.search {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* The toggles under the search: what may be made from, what is the player's, and what the results are made from. */
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/*
+ * What Made from… keeps, once chosen (MadeFromFilter.tsx): a chip after the toggles, marked as a pressed toggle is,
+ * with a cross that clears it. A long name is cut short with an ellipsis, rather than widen the pane, and the cross
+ * stays.
+ */
+.madeFromChip {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  padding-left: 0.65rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent); /* a border that adds nothing to its height, the cross's */
+  color: var(--accent);
+  font-size: 0.8125rem;
+}
+
+.madeFromText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The cross, a control's height, which the chip is too, as a toggle is. */
+.madeFromChip > :global(.icon-button) {
+  border-radius: 999px;
+  color: inherit;
+}
+
+/* Made from… while its panel is open: its border, as a pressed toggle's is. */
+.toggles > :global(.button.pill[aria-expanded="true"]) {
+  border-color: var(--accent);
+}
+
+/* The panel it opens, on a line of its own under the toggles: which way, the core's prototypes, any other object. */
+.madeFromPanel {
+  flex-basis: 100%;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  font-size: 0.875rem;
+}
+
+.madeFromWay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The legend sits in the line beside the radios, as a word of the sentence they finish. */
+.madeFromWay legend {
+  float: left;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.madeFromWay label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.madeFromCommon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The body's scroll box, to the pane's foot, with room at its foot for a phone's home bar (Workspace.module.css). */
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem var(--gutter) calc(0.75rem + var(--home-bar, 0px));
+}
+
+/* Under the search, as wide as it is, over the view; most of the pane's height at most. */
+.popover {
+  position: absolute;
+  z-index: 2;
+  top: 0.35rem;
+  inset-inline: calc(var(--gutter) - 0.25rem);
+  max-height: 85%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+
+/* In a narrow column, or on a phone: the pane's whole width. */
+@container (max-width: 30rem) {
+  .popover {
+    top: 0;
+    inset-inline: 0;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    padding-inline: var(--gutter);
+  }
+}
+
+.hint {
+  margin-bottom: 0.4rem !important;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.verbs,
+.commands,
+.inline,
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The gallery, or what a search found: in the popover, or as the body while no object is shown. */
+.listing {
+  display: grid;
+}
+
+.view > .listing {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+/*
+ * One column, as wide as the view and no wider: what is in it fits its width (a long chip cut short, a row of them
+ * wrapped), rather than widen it, which would scroll the view sideways.
+ */
+.object {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+/*
+ * The view's header, Back and its name, Refresh, Create from this and "…" (Recycle), and the links to its sections,
+ * stays at the top of the view as it scrolls, with the pane's background over what scrolls under it, from edge to
+ * edge of the view: its negative margins take it over the view's padding, and its own padding puts its contents
+ * where they were. Under the popover, which is over the view.
+ */
+.objectHead {
+  position: sticky;
+  top: -0.75rem;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap);
+  margin: -0.75rem calc(-1 * var(--gutter)) 0;
+  padding: 0.75rem var(--gutter) 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg);
+}
+
+/*
+ * While an on-screen keyboard is up and the app is short, at any width (as the workspace's chrome gives way:
+ * Workspace.module.css), the view's header scrolls with the view, rather than staying at its top over the field
+ * typed in. The search and its toggles are above the view, which is what scrolls, and stay there: the view keeps
+ * its place, keyboard or not.
+ */
+:global(:root[data-keyboard="open"][data-short]) .objectHead {
+  position: static;
+}
+
+/*
+ * Back, then the name, then Refresh and "…", on one line in any width: a long name wraps beside Back, rather than
+ * under it, or push the buttons onto a line of their own.
+ */
+.headTitle {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--control-gap);
+  min-width: 0;
+}
+
+.objectHead h2 {
+  min-width: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+/* Refresh and "…" (Recycle), after the name. */
+.headButtons {
+  display: flex;
+  flex: none;
+  gap: var(--control-gap);
+}
+
+/*
+ * The links to the view's sections, one for each it has, the header's last line: a press scrolls to the section,
+ * its heading just under the header. Each is a pill (global.css), as the search's toggles are. They wrap in a narrow
+ * column.
+ */
+.sections {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--control-gap);
+}
+
+/*
+ * Under the header, the first line of the view, which scrolls with it: Create from this, its text a little smaller
+ * than a form's buttons', or why the viewer may not make things from it.
+ */
+.makeLine {
+  font-size: 0.875rem;
+}
+
+.makeLine > :global(.button) {
+  font-size: 0.8125rem;
+}
+
+/* That it is part of the locked core, under Create from this: why nothing here changes it. */
+.lockedNote {
+  margin-top: 0.35rem;
+  color: var(--muted);
+}
+
+/*
+ * A fact and the link after it that changes it: Parent's change, Owner's give to…, Location's move. The Lock's
+ * change and clear, and an exit's change where it leads (.leads), are the same: small, and in lower case.
+ */
+.factLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  max-width: 100%;
+}
+
+.factLine > :global(.link),
+.leads > :global(.link) {
+  min-height: var(--control);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* The form a fact's link opens, under it: where to move it, its new parent, its new owner. */
+.factLine + form {
+  margin-top: 0.35rem;
+  line-height: 1.5;
+}
+
+.moveForm {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  font-size: 0.875rem;
+}
+
+.moveTo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.moveTo legend {
+  flex-basis: 100%;
+  margin-bottom: 0.15rem;
+  padding: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.moveTo label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.moveTo input {
+  margin: 0;
+}
+
+/* A picker and its label: Into, in the form to move something; From and To, where an exit leads. */
+.moveInto {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Where an exit leads, from a room to another, then change; and the Lock's keys, then change and clear. */
+.leads {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.4rem;
+  max-width: 100%;
+}
+
+.leads + form {
+  margin-top: 0.35rem;
+  line-height: 1.5;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 0.75rem;
+  margin: 0;
+}
+
+/* A line of the facts is as tall as a control, as the chips and links on it are. */
+.facts dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: var(--control);
+}
+
+.facts dd {
+  margin: 0;
+  line-height: var(--control);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * A row of chips: Contents, Children, a player's features, a lock's keys. It wraps, its lines as far apart as its
+ * chips are, as the console's exits are (Console.module.css), so that the chips of one line do not touch those of the
+ * next.
+ */
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Where each chip has its Remove after it, more room before the next chip, so that each Remove is read with its own. */
+.inline:has(> li > :global(.icon-button)) {
+  column-gap: 0.75rem;
+}
+
+/*
+ * A chip, with its Remove if it has one: no wider than the row, a long name cut short with an ellipsis (the chip's
+ * title has all of it: ObjChip), rather than the row wider than the view, which would scroll sideways.
+ */
+.inline li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Remove keeps its width, and the chip before it is cut short: a fact's text may break anywhere, a word too. */
+.inline li > :global(.icon-button) {
+  flex: none;
+}
+
+/*
+ * A room's exits, one to a line (ChipRow's `lines`): the exit's chip, then an arrow and where it leads, and Remove at
+ * the line's end, for whoever may remove it, in a column down the list. Where a line is too narrow for both chips
+ * (a narrow pane, or long names), where it leads goes under the exit's chip, and Remove stays at the end of the
+ * exit's line, in the middle of the two: the lines are further apart than the two parts of one, so each reads as one.
+ * A long name is cut short with an ellipsis, as a row's is, rather than widen the view.
+ */
+.lines {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.exitLine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.exitWay {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.4rem;
+  min-width: 0;
+}
+
+.exitWay > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.exitTo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.arrow {
+  flex: none;
+  color: var(--muted);
+}
+
+/* Remove keeps its width, and the chips before it are cut short. */
+.exitLine > :global(.icon-button) {
+  flex: none;
+}
+
+/*
+ * A row longer than it shows folded (ChipRow), then "… and 23 more", or "Show fewer": after its last chip where
+ * there is room, otherwise on a line under it, as far from it as the row's lines are from each other. After a list
+ * of lines, always on a line under them.
+ */
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.5rem;
+}
+
+.chipRow > .lines {
+  flex-basis: 100%;
+}
+
+.fold {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* What a form says it does: the lock's keys, a player's features, a new parent. */
+.formHint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Under Add verb's name, a keyword's: why it can't be a verb's name, then what to name it instead, a tap away. */
+.keywordName {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.keywordName > p {
+  margin: 0;
+}
+
+.sectionHead {
+  margin-bottom: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.props {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.875rem;
+}
+
+.props > * > tr > th,
+.props > * > tr > td {
+  padding: 0.1rem 0.4rem 0.1rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.props > thead > tr > th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.props > thead > tr > th:first-child {
+  width: 36%;
+}
+
+.props > thead > tr > th:last-child {
+  width: 2.75rem;
+}
+
+.props > tbody > tr > th {
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * A property's name, then where it is defined, "from #1 Root Class": a compact chip, which reads the same in every
+ * row, whatever the name beside it. Its number always, and its name cut short at the one width a compact chip's
+ * name has (ObjChip.module.css), with an ellipsis: the chip's title, and its name to a screen reader, have all of
+ * it. In a narrow pane, a phone's, the chip is on a line under the name in every row; in a wide one, "from" is
+ * said, and the chip is beside the name where there is room for both, under it where there is not. It is never cut
+ * shorter to fit beside a long name: only a cell narrower than the chip itself cuts it, in every row alike. The
+ * pane is the container (.browser), whose width the name's column is a fixed part of: 48rem of pane, about 16rem
+ * of cell, so every row is laid out alike, with no container of its own to each.
+ */
+.propName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.3rem;
+  min-width: 0;
+  min-height: var(--control);
+}
+
+/* The name, on a line a control's height, as the value's is, whether the chip is beside it or under it. */
+.propName > code {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--control);
+  font-size: 0.8125rem;
+}
+
+.inherited {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.25em;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.inherited > :last-child {
+  flex: 0 1 auto;
+}
+
+.from {
+  display: none;
+}
+
+@container (max-width: 48rem) {
+  .inherited {
+    flex-basis: 100%;
+  }
+}
+
+@container (min-width: 48rem) {
+  .from {
+    display: inline;
+  }
+}
+
+/* What a property does, beside it: gallery's. */
+.propNote {
+  margin: 0.15rem 0 0 !important;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.flags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.flag input {
+  margin: 0;
+}
+
+.flagNote {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.flagNote[role="alert"] {
+  color: var(--error-fg);
+}
+
+.value {
+  min-width: 0;
+}
+
+/* The value, then its icons, which go below it where the cell has no room for both: a line a control's height. */
+.valueRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  min-width: 0;
+  min-height: var(--control);
+}
+
+/* The value, cut short with an ellipsis, beside its icons down to a few characters' width, then above them. */
+.valueText {
+  flex: 1 1 3rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Its icons, and "…", at the end of its line: a slot for each kind of action the table's rows have (edit, open in
+ * the editor, "…"), each a control's width, in the same order in every row and empty where a row has none of that
+ * kind, so that each kind keeps its column down the table. Where the cell is too narrow for them all on one line,
+ * they wrap alike in every row, the last of them at the cell's end.
+ */
+.valueLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--control-gap);
+  margin-left: auto;
+}
+
+.slot {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: var(--control);
+}
+
+/* Its perms, a line a control's height: the letters, or the button that changes them. */
+.perms {
+  color: var(--muted);
+  line-height: var(--control);
+}
+
+.perms > :global(.link) {
+  min-width: var(--control);
+  min-height: var(--control);
+}
+
+/*
+ * The fold of the inherited properties: a row of the table's own, as wide as it, which says how many there are,
+ * after a chevron that points right while they are folded and down while they are open under it.
+ */
+.props > .foldBody > tr > td {
+  padding: 0;
+}
+
+.foldToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: var(--control);
+  padding: 0 0.4rem 0 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.foldToggle > svg {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  color: var(--muted);
+}
+
+.foldToggle[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+
+.foldCount {
+  font-size: 0.8125rem;
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.verbs {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.verbs > li {
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* A verb's line: its name, where it is defined and its perms, and "…" at its end, a control's height. */
+.verbLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  min-height: var(--control);
+}
+
+.verbLine > :global(.link) {
+  min-height: var(--control);
+}
+
+.verbLine > :global(.more-menu) {
+  margin-left: auto;
+}
+
+.verbMeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Its perms, a control's size, kept apart from the chip before them. */
+.verbMeta > :global(.link) {
+  min-width: var(--control);
+  min-height: var(--control);
+  margin-left: 0.25rem;
+}
+
+.commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  margin-top: 0.1rem;
+  font-size: 0.8125rem;
+}
+
+.commands code {
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: var(--bg-sunken);
+}
+
+.addForm {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.addForm label {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.permsField {
+  max-width: 6rem;
+}
+
+/* Add property's Type, which sets the control its Value takes, and what that starts as: as narrow as they need. */
+.typeField {
+  max-width: 12rem;
+}
+
+.numberField {
+  max-width: 10rem;
+}
+
+.newValue {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.newValue > label,
+.newValue > .valueLabel {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.newCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.formButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--control-gap);
+}
+
+.declared {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+}
+
+.inheritedNote {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.formStatus {
+  font-size: 0.875rem;
+}
+
+.formStatus[data-tone="ok"] {
+  color: var(--ok);
+}
+
+.formStatus[data-tone="error"] {
+  color: var(--error-fg);
+}
+
+.formStatus[data-tone="busy"] {
+  color: var(--muted);
+}
+
+.props > tbody > .permsRow > td,
+.props > tbody > .editRow > td {
+  padding-top: 0;
+}
+
+/* A row with its editor open below it: the two read as one. */
+.props > tbody > tr[data-open] > * {
+  border-bottom-color: transparent;
+}
+
+.props > tbody > .editRow > td {
+  padding-right: 0;
+}

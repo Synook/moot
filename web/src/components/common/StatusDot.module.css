@@ -1,0 +1,20 @@
+/* A player's status: a small dot, green online, yellow idle or away, grey offline. */
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.3em;
+  border-radius: 50%;
+  vertical-align: 0.1em;
+  background: var(--muted);
+}
+
+.dot[data-status="online"] {
+  background: var(--ok);
+}
+
+.dot[data-status="idle"],
+.dot[data-status="away"] {
+  background: var(--away);
+}

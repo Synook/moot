@@ -1,0 +1,150 @@
+/* The pane, which scrolls: room at its foot for a phone's home bar (Workspace.module.css). */
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem var(--gutter) calc(0.75rem + var(--home-bar, 0px));
+  font-size: 0.9375rem;
+}
+
+.tasks p {
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+}
+
+.head h2 {
+  font-size: 1rem;
+}
+
+.quota {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.head button {
+  margin-left: auto;
+}
+
+.groupHead {
+  margin-bottom: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 0.75rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.what,
+.when,
+.meta {
+  grid-column: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.what :global(.mono) {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+
+.when {
+  font-size: 0.875rem;
+}
+
+.meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Kill or Remove, and a paused schedule's Resume above it: at the right, one under another. */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+}
+
+/* Whose tasks are shown, for a wizard or an admin: everyone's, or one owner's. */
+.whose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.whose select {
+  width: auto;
+  max-width: 100%;
+}
+
+/* What each player connected uses: a table, which scrolls sideways in a narrow pane rather than wrapping. */
+.usageBox {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.usage {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.usage th,
+.usage td {
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.usage thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.usage tbody th {
+  font-weight: normal;
+}
+
+/* At its limit: it can have no more. */
+.usage [data-full="true"] {
+  color: var(--bad);
+}
+
+.tasks .hint {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}

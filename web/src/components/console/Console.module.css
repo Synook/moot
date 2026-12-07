@@ -1,0 +1,637 @@
+.console {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The transcript, which scrolls (`.output`), in what draws over its foot: see below. */
+.transcript {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.output {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem var(--gutter);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Playing, no rule over the command line: instead, while there is more of the transcript below what shows (the
+ * reader has scrolled back: `data-more`, from Console.tsx), a shadow at its foot says so, the page's background
+ * fading up over the last line or two, catching no pointer. At the end, which, following new lines, it nearly
+ * always is, there is none, and no room is kept for one: the newest line is whole, with the usual padding under
+ * it. Over the scroll box, not in it: as iOS bounces the transcript past its end, the lines go under a shadow that
+ * stays put, rather than taking it with them and peeking out below it. Short of a scrollbar that takes room
+ * (`--scrollbar`, its width, from Console.tsx), which is not shaded.
+ */
+.transcript[data-fade] {
+  --fade: 2.25rem;
+}
+
+.transcript[data-fade][data-more]::after {
+  content: "";
+  position: absolute;
+  right: var(--scrollbar, 0px);
+  bottom: 0;
+  left: 0;
+  height: var(--fade);
+  background: linear-gradient(to top, var(--bg), transparent);
+  pointer-events: none;
+}
+
+/* What does not scroll, under the transcript: a question, the terms' gate, the exits and the command line. */
+.dock {
+  flex: none;
+}
+
+/* Building, a rule over it all, since none of it scrolls. */
+.dock[data-rule] {
+  border-top: 1px solid var(--rule);
+}
+
+.output p {
+  margin: 0 0 0.2rem;
+  white-space: pre-wrap;
+}
+
+.output pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+}
+
+/*
+ * A block of the world's text, or the console's own word: one event, one tell or announce or say, its lines
+ * together (Console.tsx). A thin rule down its left, and a little room after it, so that where one block ends and
+ * the next begins shows, and a line that a newline starts sits under the rule of the block it came in. The room
+ * card's form, lighter: no box and no background. Its text lines up with an error's and a value's. Every block of
+ * the transcript has a rule this thin down its left, each of its own colour: the room card, an examined thing and
+ * the quote in it, the message of the day, a value and an error.
+ */
+.output .block {
+  margin: 0 0 0.4rem;
+  padding-left: calc(0.5rem + 1px);
+  border-left: 2px solid var(--block-rule);
+}
+
+.text {
+  color: var(--fg);
+}
+
+/*
+ * Whose code told a block, where another player's (Console.tsx's `ViaTag`): "via vex", small and muted in a thin
+ * pill at the block's bottom right, at the end of its last line; the same at every size, so a phone shows it too,
+ * and on an error, what a builder's fail() said, and on a room's card, in the same face as on text. No text a verb
+ * sends can look like it: a verb sends only text, which runs in the block's own font.
+ *
+ * The tag is the block's first child, which a screen reader reads first, placed at the bottom right of the element
+ * it is in. What keeps the words from running under it is its copy (`[data-via]::after`): the same pill, hidden, at
+ * the end of the element whose last line the tag sits on (the block, an error's text, a card's last part). It takes
+ * the tag's room there, beside the last words where they leave room enough, and on a line of its own under them
+ * where they do not; so the last line is never longer than the room the tag leaves it. A hidden copy is no text, so
+ * a screen reader, a copy and a selection leave it out.
+ */
+.output .via,
+.output [data-via]::after {
+  max-width: 45%;
+  padding: 0 0.45rem;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1.125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.output .via {
+  position: absolute;
+  right: 0;
+  bottom: 0.1875rem; /* within the last line, as tall as the block's: a line's height less its own, halved */
+  color: var(--muted);
+}
+
+.output [data-via] {
+  position: relative;
+}
+
+.output [data-via]::after {
+  content: attr(data-via);
+  display: inline-block;
+  margin-left: 0.75rem;
+  vertical-align: top;
+  visibility: hidden;
+}
+
+.system {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.echo {
+  color: var(--echo);
+}
+
+/* Where a socket resumed, and what was missed comes after: a thin rule across the transcript, saying so. */
+.output .marker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.35rem 0;
+  color: var(--muted);
+  font-size: 0.8em;
+  white-space: normal;
+}
+
+.marker::before,
+.marker::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule);
+}
+
+/* Code the player sent to evaluate, and the value it came to: as code, coloured as the editor colours it. */
+.output .evalLine code,
+.output .result code {
+  font: 0.875rem/1.5 var(--mono);
+  color: var(--fg);
+}
+
+.output .result {
+  margin: 0 0 0.2rem;
+  padding: 0.1rem 0.5rem 0.1rem calc(0.5rem + 1px);
+  border-left: 2px solid var(--rule);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--bg-sunken);
+}
+
+/* Reconnect, after what the server said as it booted the player. */
+.reconnect {
+  font-style: normal;
+}
+
+.error {
+  margin: 0 0 0.2rem;
+  padding: 0.15rem 0.5rem 0.15rem calc(0.5rem + 1px);
+  font: 0.875rem/1.5 var(--mono);
+  color: var(--error-fg);
+  background: var(--error-bg);
+  border-left: 2px solid var(--bad);
+}
+
+/* An error's lines are of a smaller face, so the tag at the end of its last one sits lower in it. */
+.error .via {
+  bottom: 0;
+}
+
+.source {
+  margin-top: 0.15rem;
+  font: 0.8125rem/1.5 var(--sans);
+}
+
+/* A room: its name, what it is like, and who and what is there; its exits are the row's, above the command line. */
+.room {
+  position: relative; /* for its tag, where another's code showed it (`.via`) */
+  margin: 0.35rem 0 0.5rem;
+  padding: 0.45rem 0.7rem 0.5rem;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--bg-raised);
+}
+
+.room[data-live="false"] {
+  border-left-color: var(--rule);
+}
+
+/*
+ * The card's tag, placed from its padding and its last part's margin: at the end of that part's last line, where
+ * its copy takes its room (`[data-via]::after`, on the last part alone).
+ */
+.output .room > .via {
+  right: 0.7rem;
+  bottom: calc(0.5rem + 0.15rem + 0.1875rem);
+}
+
+.roomName {
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.output .roomText {
+  margin: 0 0 0.15rem;
+}
+
+/* A person in the room, with the dot of how they are before their name: kept together on a line. */
+.person {
+  white-space: nowrap;
+}
+
+.exit {
+  padding: 0.05rem 0.6rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--fg);
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/*
+ * Under a pointer that hovers, the chip it is over is filled. Not on a touch screen, which would keep it so after
+ * the tap, as if stuck (and the chip lets go of the focus after a tap: `blurAfterTap`).
+ */
+@media (hover: hover) {
+  .exit:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+/* A thing `@examine` showed: its name and number, what it is and whose, where, what it is like, and its commands. */
+.examine {
+  margin: 0.35rem 0 0.5rem;
+  padding: 0.45rem 0.7rem 0.5rem;
+  border-left: 2px solid var(--echo);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--bg-raised);
+}
+
+.number {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: normal;
+}
+
+/* Each fact an item, its words and its chip on one line: a list, so that a screen reader reads it so too. */
+.output .facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+  margin: 0 0 0.25rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.fertile {
+  padding: 0 0.45rem;
+  border: 1px solid var(--echo);
+  border-radius: 999px;
+  color: var(--echo);
+  font-size: 0.75rem;
+}
+
+/*
+ * What the thing says of itself, as look shows it: its own words, which its code may make look like a fact of the
+ * card's, so set apart as a quote, under a rule of its own and a little muted, its lines as they came.
+ */
+.output .quote {
+  margin: 0.2rem 0 0.25rem;
+  padding: 0 0 0 0.6rem;
+  border-left: 2px solid var(--rule);
+  color: var(--muted);
+}
+
+.output .quote p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin: 0.25rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.commands code {
+  padding: 0 0.3rem;
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+.output .examineActions {
+  margin: 0.35rem 0 0;
+}
+
+/* The room's ways out, a thin row of chips above the command line: one line, which scrolls if it must. */
+.exitsRow {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.35rem var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+/*
+ * While the keyboard is up, sideways only: a finger dragged up or down across it pans nothing, as on the rest of the
+ * command line's row (Workspace.module.css).
+ */
+:global(:root[data-keyboard="open"]) .exitsRow {
+  touch-action: pan-x pinch-zoom;
+}
+
+/* Each a control's height, as every chip's hit area is. */
+.exitsRow .exit {
+  flex: none;
+  min-height: var(--control);
+  padding: 0 0.7rem;
+  font-size: 0.8125rem;
+}
+
+/* The message of the day: a block of its own, its paragraphs as written. */
+.motd {
+  margin: 0.35rem 0 0.5rem;
+  padding: 0.45rem 0.7rem;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--accent-soft);
+}
+
+.output .motd p {
+  margin: 0 0 0.4rem;
+  white-space: normal;
+}
+
+.output .motd p:last-child {
+  margin-bottom: 0;
+}
+
+.motd code {
+  font: 0.875em var(--mono);
+}
+
+/* A question a verb asks, waiting above the command line for its answer; and the answer, in the transcript. */
+.question {
+  margin: 0.4rem var(--gutter) 0;
+  padding: 0.4rem 0.7rem;
+  border-left: 2px solid var(--warning-fg);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--warning-bg);
+  overflow-wrap: anywhere;
+}
+
+.asker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.questionText {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/*
+ * A question of which's choices, under it: a chip each, as a way out is, of a control's height, wrapping onto more
+ * lines as the width needs, the same at every size. Under the parser's question in the transcript, and under a
+ * verb's above the command line.
+ */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--control-gap);
+  margin: 0.35rem 0 0.15rem;
+}
+
+.choice {
+  min-height: var(--control);
+  max-width: 100%;
+  padding: 0 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--fg);
+  cursor: pointer;
+  font: 0.875rem/1.3 var(--sans);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.choice .number {
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .choice:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .choice:hover .number {
+    color: inherit;
+  }
+}
+
+/* The terms have changed: a block above the command line, which sends little else until they are accepted. */
+.gate {
+  margin: 0.4rem var(--gutter) 0;
+  padding: 0.45rem 0.7rem;
+  border-left: 2px solid var(--warning-fg);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  overflow-wrap: anywhere;
+}
+
+.gate p {
+  margin: 0;
+}
+
+.gate a {
+  color: inherit;
+}
+
+.gateText {
+  font-weight: 600;
+}
+
+.gate .gateActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.3rem;
+}
+
+.gateActions button {
+  padding-block: 0.1rem;
+  font-size: 0.8125rem;
+}
+
+.gate .gateHint {
+  margin-top: 0.3rem;
+  font-size: 0.8125rem;
+}
+
+.gateHint[data-refused="true"] {
+  font-weight: 600;
+}
+
+.output .answer {
+  margin: 0 0 0.2rem;
+}
+
+.asked {
+  color: var(--muted);
+}
+
+/* The commands that fit what is typed: a popup over the transcript, above the command line. */
+.popup {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 100%;
+  left: var(--gutter);
+  z-index: 5;
+  max-height: min(18rem, calc(0.4 * var(--app-height, 100dvh))); /* what is visible, above a phone's keyboard */
+  margin: 0 0 0.25rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.suggestion[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+
+.pattern {
+  font: 0.875rem/1.5 var(--mono);
+  color: var(--fg);
+}
+
+.from {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.description {
+  flex-basis: 100%;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The note just above the command line of a line too long to send, in the gate's hint's size and its warning's
+ * colour: there always, as a live region, and taking no room while it says nothing.
+ */
+.lineNote {
+  margin: 0;
+  padding: 0.4rem var(--gutter) 0;
+  font-size: 0.8125rem;
+  color: var(--warning-fg);
+  overflow-wrap: anywhere;
+}
+
+.lineNote:empty {
+  padding: 0;
+}
+
+.lineNote[data-refused="true"] {
+  font-weight: 600;
+}
+
+/* What moves a message too long for the line into the writing box: a link's look, in the note's own words. */
+.lineNote .noteAction {
+  font: inherit;
+  font-weight: 600;
+}
+
+/*
+ * The pattern Tab completed, just above the field while the line is typed: in the field's own font, muted, the slot
+ * the last word typed is in marked, in the accent's colour, with no fill. Never in the field, so never sent.
+ */
+.lineHint {
+  margin: 0;
+  padding: 0.4rem var(--gutter) 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.lineHint code {
+  font: 0.8125rem/1.4 var(--mono);
+}
+
+.hintSlot {
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/*
+ * Room under the command line for a phone's home bar, where it has one (`--home-bar`, Workspace.module.css): none
+ * while the keyboard is up, which covers the home bar, and against which the field sits.
+ */
+.prompt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem var(--gutter) calc(0.5rem + var(--home-bar, 0px));
+}
+
+/*
+ * Playing, the grip that sets the text's width: at the right of the field, in the gutter beside it, so that the
+ * field is as wide as the text above it.
+ */
+.prompt > [role="separator"] {
+  position: absolute;
+  top: 0.5rem;
+  right: 0;
+  bottom: calc(0.5rem + var(--home-bar, 0px));
+  width: var(--gutter);
+}
+
+/* The command line: a primary control, the largest size (global.css). */
+.command {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-lg);
+  padding: 0.5rem 0.6rem;
+  font: 16px/1.4 var(--mono); /* 16px, so phones do not zoom in */
+  background: var(--field);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.command:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}

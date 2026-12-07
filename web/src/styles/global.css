@@ -1,0 +1,598 @@
+/* Moot's small design system: tokens, light or dark as the system is, and the
+   few shared controls (buttons, fields, links). Components keep their own
+   layout in CSS modules. */
+
+:root {
+  color-scheme: light dark;
+  --bg: #faf9f6;
+  --bg-raised: #ffffff;
+  --bg-sunken: #f2f0eb;
+  --fg: #1f1e1c;
+  --muted: #6d6961;
+  --rule: #e3e0d8;
+  --block-rule: #d3cec4; /* down the left of each block of the world's text: a shade over --rule (Console) */
+  --name-player: #dde6f6; /* under a player's name in the world's text: a firm mark, with its edge (Parts) */
+  --name-player-edge: #9bb1dc;
+  --name-thing: #edeae2; /* under a thing's, an exit's or a room's name: a quieter mark */
+  --field: #ffffff;
+  --accent: #2b5bb0;
+  --on-accent: #ffffff;
+  --accent-soft: #e6edf9;
+  --echo: #3b6a32;
+  --error-fg: #8c1d1d;
+  --error-bg: #f9ecec;
+  --warning-fg: #7a5300;
+  --warning-bg: #fbf3df;
+  --info-fg: #2b5bb0;
+  --ok: #2f8a41;
+  --away: #d9a300; /* a player idle or away: StatusDot */
+  --bad: #b8382c;
+  --on-bad: #ffffff;
+  --selection: #d4e0f7;
+  --active-line: rgba(43, 91, 176, 0.06);
+
+  --code-keyword: #8a3ea8;
+  --code-string: #3b6a32;
+  --code-comment: #7c776d;
+  --code-number: #a0522d;
+  --code-function: #2b5bb0;
+  --code-class: #9b4d00;
+  --code-name: #1f1e1c;
+  --code-self: #b03060;
+  --code-operator: #5c5850;
+
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --radius: 6px;
+  --gutter: 16px;
+  /* A column of reading width, the login form's: about 72 characters of text (not 72ch, which counts the
+     width of a zero, wider than most letters of a sans font), with a gutter each side. The console's
+     column while playing is as wide as the player chooses (layout.ts). */
+  --column: calc(34rem + 2 * var(--gutter));
+
+  /*
+   * One scale of sizes for what is pressed, the same on every device: how tall (and at least how wide) a control's
+   * hit area is. Padding gives it, so what shows of a control may be smaller, as an icon or a chip is. The few
+   * primary and frequent controls (the command line, the pane tabs, Save) are the largest; the rest (buttons, a
+   * row's icons, chips, menus, fields) are the next; and nothing is under the least, a link in a line of text
+   * included. Controls side by side keep a gap, so that their hit areas never overlap. Every size is here, once.
+   */
+  --control-lg: 2.75rem; /* 44px */
+  --control: 2rem; /* 32px */
+  --control-min: 1.5rem; /* 24px */
+  --control-gap: 0.5rem; /* 8px, between controls side by side */
+  --icon: 1rem; /* 16px, an icon in its control (components/icons.tsx) */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171716;
+    --bg-raised: #1f1f1d;
+    --bg-sunken: #121211;
+    --fg: #e7e5e0;
+    --muted: #9b968d;
+    --rule: #2d2c29;
+    --block-rule: #4a4843;
+    --name-player: #253252;
+    --name-player-edge: #4e6599;
+    --name-thing: #2a2926;
+    --field: #1f1f1d;
+    --accent: #8db1ff;
+    --on-accent: #10131a;
+    --accent-soft: #1d2740;
+    --echo: #a3d394;
+    --error-fg: #ffb9b3;
+    --error-bg: #2c1817;
+    --warning-fg: #f3d27a;
+    --warning-bg: #2b2414;
+    --info-fg: #8db1ff;
+    --ok: #6fcf7f;
+    --away: #f0c94a;
+    --bad: #ff8a7d;
+    --on-bad: #1a0f0d;
+    --selection: #2c3d63;
+    --active-line: rgba(141, 177, 255, 0.07);
+
+    --code-keyword: #d7a6f2;
+    --code-string: #a3d394;
+    --code-comment: #8a857b;
+    --code-number: #f0b27a;
+    --code-function: #8db1ff;
+    --code-class: #f3c98b;
+    --code-name: #e7e5e0;
+    --code-self: #ff9fbf;
+    --code-operator: #b8b3a9;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/*
+ * The page itself never scrolls, nor bounces: the app is fixed in place (the workspace, and the login page), as
+ * tall as what is visible, and what scrolls is inside it. So a phone's browser has nothing to slide out of view
+ * as its keyboard opens (viewport.ts).
+ */
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 var(--sans);
+}
+
+/*
+ * Against iOS 27's blur at the top of an app added to the home screen (index.html says more): a strip across the
+ * very top of the screen, which iOS takes for a bar of the page's own, and paints the status bar's band, over the
+ * clock, in its colour: so it is painted in the page's background, light or dark as the page is, as the header is.
+ * Nothing of it shows in the page itself: its background is clipped to its text, of which it has none. 11px
+ * tall: the height the workaround was tested with, on iOS 27. Fixed, so it takes no room; above everything the
+ * app stacks, the header among it (the highest is a dialog's backdrop, at 30); and it catches no pointer, so what
+ * is under it is tapped. Experimental, and in standalone mode only: in a browser's tab, it is an empty element of
+ * no height.
+ */
+@media (display-mode: standalone) {
+  .remove-blur {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    height: 11px;
+    pointer-events: none;
+    background-color: var(--bg); /* not the shorthand, whose var() would leave the clip below to serialize alone */
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* While a column is being resized: its cursor everywhere, and no text selected on the way. */
+:root[data-resizing] * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--mono);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+/* -- controls ------------------------------------------------------------------ */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: var(--control);
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  background: var(--bg-raised);
+  color: var(--fg);
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* A primary, frequent control: the editors' Save, and the Settings form's. */
+.button.large {
+  min-height: var(--control-lg);
+  padding-inline: 1rem;
+}
+
+/*
+ * A pill: a button round at its ends, one of a row of short choices that go together: the objects pane's toggles,
+ * the links to an object's sections. One pressed is marked.
+ */
+.button.pill {
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+
+.button.pill[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/*
+ * A control that is an icon alone (components/icons.tsx): the icon, with the hit area round it, and no border until
+ * it is marked; or, with `.button` as well, a button's border round it. Its name is its aria-label, and its title
+ * says what it does.
+ */
+.icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--control);
+  min-width: var(--control);
+  height: var(--control);
+  min-height: var(--control);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-button.button {
+  border-color: var(--rule);
+  background: var(--bg-raised);
+  color: var(--fg);
+}
+
+.icon-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.icon-button:focus-visible {
+  color: var(--fg);
+}
+
+.icon-button > svg {
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/*
+ * A menu of rarer actions (components/MoreMenu.tsx), under its "…": each item a row as wide as the menu, whatever
+ * device it is on, as tall as a control is.
+ */
+.more-menu {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  right: 0;
+  z-index: 3;
+  display: grid;
+  gap: 0.25rem;
+  min-width: max-content;
+  padding: 0.3rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+}
+
+.menu > .button,
+.menu > .menu-item {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+  font-size: 0.875rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.menu-item:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.menu-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.menu-item.danger {
+  color: var(--bad);
+}
+
+/* Disabled; or marked so but pressed all the same, to say why it does nothing (a read-only verb's Save). */
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.button.busy {
+  cursor: progress;
+}
+
+/*
+ * A small spinner in a button, before its words, while what the button asked is in flight: a ring in the button's
+ * own colour with a gap that turns. A phone shows no cursor, so this is how it sees that something is happening.
+ * Where the system asks for less motion, the ring stands still, and its gap still marks it as a spinner.
+ */
+.spinner {
+  flex: none;
+  width: calc(var(--icon) * 0.875);
+  height: calc(var(--icon) * 0.875);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* A link that is a button is a control, in a line of text too: at least the least size, its text in the middle. */
+button.link {
+  min-width: var(--control-min);
+  min-height: var(--control-min);
+}
+
+.link:disabled {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: default;
+}
+
+.field {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control);
+  padding: 0.4rem 0.55rem;
+  background: var(--field);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.field:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.field.mono {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+
+/*
+ * A checkbox, a switch or a radio button, drawn here, the same on every device: what shows is a box (or a ring) of
+ * an icon's size, and its hit area round it is the least size, as every control's is. Its label beside it is pressed
+ * too, as ever. Ticked, the box is the accent's, with a tick in the colour that reads on it, light or dark.
+ */
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: none;
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  width: var(--control-min);
+  height: var(--control-min);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+input[type="checkbox"]::before,
+input[type="radio"]::before,
+input[type="checkbox"]::after {
+  content: "";
+  grid-area: 1 / 1;
+  place-self: center;
+}
+
+input[type="checkbox"]::before,
+input[type="radio"]::before {
+  box-sizing: border-box;
+  width: var(--icon);
+  height: var(--icon);
+  border: 1.5px solid var(--muted);
+  border-radius: 3px;
+  background: var(--field);
+}
+
+input[type="radio"]::before {
+  border-radius: 50%;
+}
+
+input[type="checkbox"]:checked::before,
+input[type="radio"]:checked::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* The tick: two sides of a small box, turned. */
+input[type="checkbox"]::after {
+  width: 0.3rem;
+  height: 0.55rem;
+  margin-top: -0.1rem;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  visibility: hidden;
+}
+
+input[type="checkbox"]:checked::after {
+  visibility: visible;
+}
+
+/* The dot: the ring's inside in the field's colour, round the accent. */
+input[type="radio"]:checked::before {
+  box-shadow: inset 0 0 0 3px var(--field);
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The code editor's place, the first time one is shown, while its chunk loads (or once it did not): kept, and said. */
+.code-loading {
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-sunken);
+  font-size: 0.875rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.problem {
+  color: var(--error-fg);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button.danger {
+  color: var(--bad);
+}
+
+/* What cannot be undone, once confirmed: deleting an account, say. */
+.button.danger.strong {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: var(--on-bad);
+}
+
+/*
+ * Hover, under a pointer that hovers only: a touch screen keeps an element's hover after a tap, until the next tap
+ * elsewhere, so a control tapped would stay marked, as if stuck.
+ */
+@media (hover: hover) {
+  .button:hover:not(:disabled, [aria-disabled="true"]) {
+    border-color: var(--accent);
+  }
+
+  .button.danger:hover:not(:disabled, [aria-disabled="true"]) {
+    border-color: var(--bad);
+  }
+
+  .icon-button:hover:not(:disabled) {
+    border-color: var(--rule);
+    background: var(--bg-raised);
+    color: var(--fg);
+  }
+
+  .icon-button.button:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .menu-item:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+
+  input[type="checkbox"]:hover:not(:disabled)::before,
+  input[type="radio"]:hover:not(:disabled)::before {
+    border-color: var(--accent);
+  }
+}
+
+/*
+ * On a touch screen, what is typed in is at least 16px: Safari on iOS zooms the page in to read a smaller field
+ * as it is focused, and leaves it so, which cuts the right of the page off and has viewport.ts stand down (a
+ * pinched page is left alone). The viewport is not told to forbid zooming, which iOS would ignore for a pinch and
+ * Android would honour: pinching stays the person's own. The code editor's text (.cm-content) is typed in too.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select,
+  .cm-editor .cm-content {
+    font-size: max(16px, 1em);
+  }
+}
+
+/*
+ * While an on-screen keyboard is up (`data-keyboard`, viewport.ts), what is typed in has room below it, which a
+ * scroll into view keeps clear: so a field scrolled into view in its box ends at least 50px above the box's foot,
+ * which is the keyboard's top. Nearer than that (viewport.ts's KEYBOARD_MARGIN, WebKit's rule), iOS pans the page to
+ * centre the field as it is focused. The code editor's text (`contenteditable`) is typed in too.
+ */
+:root[data-keyboard="open"] input,
+:root[data-keyboard="open"] textarea,
+:root[data-keyboard="open"] select,
+:root[data-keyboard="open"] [contenteditable] {
+  scroll-margin-bottom: 50px;
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      viewport-fit=cover extends the page behind mobile notches and home indicators so
+      env(safe-area-inset-*) values are non-zero in standalone iOS home-screen mode.
+    -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>Moot</title>
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
+    <link rel="icon" href="/icon-32.png?v=3" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#2b5bb0" />
+    <script type="module" src="/src/main.tsx"></script>
+  </head>
+  <body>
+    <!--
+      Workaround for iOS 27 standalone PWA top blur under the status bar: painting an invisible
+      element at the very top of the page (.remove-blur in global.css, standalone mode only)
+      stops iOS from blurring over the header. Paired with safe-area padding in Workspace.module.css.
+    -->
+    <div class="remove-blur" aria-hidden="true"></div>
+    <div id="root">
+      <noscript><p>The Moot client needs JavaScript.</p></noscript>
+      <!-- unbuilt: what shows when this source page is served as it is; the build removes it. -->
+      <p>
+        Moot's client is not built. In <code>web/</code>, run <code>npm ci</code> and <code>npm run build</code>, then
+        restart the server.
+      </p>
+      <!-- /unbuilt -->
+    </div>
+  </body>
+</html>

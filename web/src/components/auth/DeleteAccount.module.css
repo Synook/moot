@@ -1,0 +1,101 @@
+/*
+ * Deleting an account: a small dialog over the page, the page dimmed behind it; over what is visible, above a
+ * phone's keyboard, as the app is (viewport.ts), since it has fields to type in. While the keyboard is up, a finger
+ * dragged on the backdrop pans nothing, as on the workspace (Workspace.module.css); and the dialog, which scrolls,
+ * keeps its overscroll to itself. Its foot, at its tallest, keeps clear of a phone's home bar (`--home-bar`, from the
+ * workspace it is in), as the panes' feet do.
+ */
+.backdrop {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  height: var(--app-height, 100dvh);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  padding-bottom: calc(var(--gutter) + var(--home-bar, 0px));
+  background: rgba(0, 0, 0, 0.35);
+}
+
+:global(:root[data-keyboard="open"]) .backdrop {
+  touch-action: pinch-zoom;
+}
+
+.dialog {
+  display: grid;
+  gap: 0.6rem;
+  width: min(26rem, 100%);
+  max-height: calc(var(--app-height, 100dvh) - 2 * var(--gutter) - var(--home-bar, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.25);
+  color: var(--fg);
+  font-size: 0.9375rem;
+  text-align: left;
+  white-space: normal;
+}
+
+.dialog p {
+  margin: 0;
+}
+
+.title {
+  font-size: 1.0625rem;
+}
+
+.form {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.form > label {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.choices {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 0.2rem;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.choice input {
+  margin: 0;
+}
+
+/* What becomes of what they made, once it is chosen. */
+.dialog .hint {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}

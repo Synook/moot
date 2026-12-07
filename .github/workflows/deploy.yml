@@ -1,0 +1,91 @@
+# On each version tag (v*) or manual dispatch: build Moot's container image and
+# push it to GitHub Container Registry as ghcr.io/<owner>/moot:<tag> and :latest,
+# passing the tag as MOOT_VERSION.
+#
+# If repository variable INFRA_REPO (owner/name) and secret INFRA_DISPATCH_TOKEN
+# are configured, this workflow also sends a `moot-release` repository_dispatch
+# event with the new tag so an external infrastructure repo can deploy it.
+
+name: Deploy
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to build, such as v0.1.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - id: tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9A-Za-z._-]{1,127}$'; then
+            echo "::error::'$TAG' is not a version tag such as v0.1.0"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${OWNER,,}/moot" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.tag.outputs.image }}
+          tags: |
+            type=raw,value=${{ steps.tag.outputs.tag }}
+            type=raw,value=latest
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            MOOT_VERSION=${{ steps.tag.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  dispatch:
+    needs: image
+    if: vars.INFRA_REPO != ''
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.INFRA_DISPATCH_TOKEN }}
+    steps:
+      - if: env.TOKEN == ''
+        run: echo "::notice::INFRA_REPO is set but INFRA_DISPATCH_TOKEN is not, so it is not told of this tag."
+      - if: env.TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.INFRA_DISPATCH_TOKEN }}
+          REPO: ${{ vars.INFRA_REPO }}
+          TAG: ${{ needs.image.outputs.tag }}
+        # A public repository's logs are public: this names the tag, not the repository.
+        run: |
+          gh api "repos/$REPO/dispatches" -f event_type=moot-release -f "client_payload[tag]=$TAG"
+          echo "Sent $TAG to the infra repository."

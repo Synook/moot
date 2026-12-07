@@ -1,0 +1,21 @@
+# The image needs pyproject.toml, uv.lock, README.md, LICENSE, moot/, docs/guide/,
+# web/ (without node_modules or dist), and deploy/docker-entrypoint.sh.
+.git
+.github
+**/.venv
+**/node_modules
+**/__pycache__
+**/*.pyc
+*.egg-info
+.pytest_cache
+.ruff_cache
+tests
+docs/*
+!docs/guide
+web/dist
+web/test-results
+web/playwright-report
+*.sqlite
+*.sqlite-*
+*.sqlite.secret
+deploy/.env

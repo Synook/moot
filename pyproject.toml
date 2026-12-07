@@ -1,0 +1,83 @@
+[project]
+name = "moot"
+version = "0.1.0"
+description = "A browser-based Python MOO: a persistent text world whose players program it in Python, sandboxed by Monty."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Martin Kwok" }]
+requires-python = ">=3.12"
+keywords = ["moo", "mud", "python", "monty", "sandbox", "text-world"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Games/Entertainment :: Multi-User Dungeons (MUD)",
+]
+dependencies = [
+    "authlib==1.9.1",  # OpenID Connect and OAuth 2 sign-in: pinned, as it checks who someone is
+    "google-re2==1.1.20251105",  # command slots' regular expressions (moot.world.regex): pinned, as it runs them
+    "httpx2==2.16.0",  # authlib's HTTP client, to the provider: pinned with it
+    "itsdangerous>=2.2.0",
+    "mistune==3.4.0",  # markdown, for the guides: pinned, as the client's dependencies are
+    "pydantic-monty==1.3.0",
+    "ruff==0.17.2",  # formats verbs for the editor (moot.world.formatting): pinned, as it parses players' code
+    "starlette>=1.10.0",
+    "uvicorn[standard]>=0.54.0",
+    "webauthn==3.0.1",  # passkeys (py_webauthn): pinned, as it checks who someone is
+]
+
+[project.urls]
+Homepage = "https://github.com/Synook/moot"
+Repository = "https://github.com/Synook/moot"
+Issues = "https://github.com/Synook/moot/issues"
+
+[project.scripts]
+moot = "moot.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.390",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Include the package, built-in player guides (as moot/guide), and the built web client
+# (as moot/web/dist when present). web/dist is gitignored so it is listed as an artifact.
+[tool.hatch.build.targets.wheel]
+only-include = ["moot", "docs/guide", "web/dist"]
+artifacts = ["/web/dist/"]
+
+[tool.hatch.build.targets.wheel.sources]
+"docs/guide" = "moot/guide"
+"web/dist" = "moot/web/dist"
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["/web/dist/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests", "tests/helpers"]
+asyncio_mode = "auto"
+markers = [
+    "slow: tests that boot a full gateway, fresh Monty pool, or full core world",
+    "integration: end-to-end HTTP, WebSocket, or CLI tests",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pyright]
+include = ["moot"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"

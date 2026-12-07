@@ -1,0 +1,83 @@
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* An option: as wide as the listing, highlighted when the arrow keys or the pointer are on it. */
+.row {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+  margin-inline: -0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.row[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.45rem;
+}
+
+.name {
+  font-weight: 600;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.row[aria-selected="true"] .name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.number {
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.45rem;
+}
+
+.count {
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* The description's first line, or where it is and whose: one line, cut short. */
+.line {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fertile {
+  padding: 0 0.35rem;
+  border: 1px solid var(--ok);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--ok);
+  white-space: nowrap;
+}
+
+.more {
+  justify-self: start;
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+}

@@ -1,0 +1,235 @@
+/*
+ * A column of reading width, centred: narrower than the console's while playing, which the player chooses. The
+ * page is fixed in place, as the workspace is, as tall as what is visible above a phone's keyboard and drawn where
+ * that is (viewport.ts), and scrolls itself: the page under it never does (global.css).
+ *
+ * It reaches every edge of the screen (index.html's viewport-fit=cover), and what is on it keeps to the safe
+ * area: below the status bar, where the page is drawn under it; a gutter at least beyond a phone's notch, in
+ * landscape, each side of the column (which, centred, is mostly further in); and the foot's room above the home bar.
+ */
+.welcome {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  height: var(--app-height, 100dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  --centred: calc((100% - var(--column)) / 2 + var(--gutter)); /* each side of the column, centred in the width */
+  padding-top: calc(12vh + env(safe-area-inset-top, 0px));
+  padding-right: max(calc(var(--gutter) + env(safe-area-inset-right, 0px)), var(--centred));
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  padding-left: max(calc(var(--gutter) + env(safe-area-inset-left, 0px)), var(--centred));
+}
+
+.welcome h1 {
+  font-size: 2rem;
+  letter-spacing: 0.02em;
+}
+
+.lede {
+  margin: 0.25rem 0 1.5rem;
+  color: var(--muted);
+}
+
+.account {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 24rem;
+}
+
+.account label {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.account input {
+  padding: 0.55rem 0.65rem;
+}
+
+/* What signing up asks: a box to tick, its words beside it, the terms a link. */
+.account .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  font-size: 0.9375rem;
+  color: var(--fg);
+}
+
+/* The box, a control's least size, beside the first line of its words. */
+.account .consent input {
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+
+.error {
+  min-height: 1.5em;
+  margin: 0.25rem 0 0;
+  color: var(--error-fg);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.buttons button {
+  padding: 0.5rem 1.1rem;
+  font-size: 1rem;
+}
+
+.hint {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* What a new password must be, under its field, before anything is typed. */
+.account .rule {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Back to log in, beside Sign up: a link, of the button's height. */
+.buttons .back {
+  padding-inline: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+/* The page's foot: the world's terms, where it has some, and which Moot this is. */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  max-width: 24rem;
+  margin-top: 2.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.version {
+  margin-left: auto;
+  font-size: 0.75rem;
+}
+
+.footer a {
+  color: inherit;
+}
+
+/* An invitation: whose world it is, and the note it came with. */
+.invitation {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 24rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.invitation p {
+  margin: 0;
+}
+
+.invited {
+  font-weight: 600;
+}
+
+.note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.noGood {
+  max-width: 24rem;
+  margin: 0 0 1rem;
+  color: var(--error-fg);
+}
+
+/* What the provider sent the browser back with: what went wrong, or that the account is linked. */
+.arrival {
+  max-width: 24rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.arrival[data-tone="error"] {
+  border: 1px solid var(--error-fg);
+  background: var(--error-bg);
+  color: var(--error-fg);
+}
+
+.arrival[data-tone="ok"] {
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+/*
+ * Each part of the page, Log in and New here?: its title, then its ways of doing it, one under another, with "or"
+ * between them, in the column of the form's width.
+ */
+.part {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 24rem;
+  margin: 0 0 2rem;
+}
+
+.part h2 {
+  font-size: 1.125rem;
+}
+
+.part > .hint,
+.way .hint {
+  margin: 0;
+}
+
+/* Another way than the form's: a button across the column (a passkey, or the provider's link), and its line. */
+.way {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.wayButton {
+  justify-content: center;
+  width: 100%;
+  padding: 0.55rem 1.1rem;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.part > :global(.button) {
+  justify-self: start;
+  padding: 0.5rem 1.1rem;
+  font-size: 1rem;
+}
+
+/* "or", across a rule, between two ways. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin: 0.25rem 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule);
+}

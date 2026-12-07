@@ -1,0 +1,291 @@
+/*
+ * The inbox's cards, in the transcript (Letters.tsx): the room card's form, a raised box with a rule down its left,
+ * in the accent's colour; the server's alone, as a room card is. Its heading in the card's own bold.
+ */
+.card {
+  position: relative;
+  margin: 0.35rem 0 0.5rem;
+  padding: 0.45rem 0.7rem 0.55rem;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--bg-raised);
+}
+
+/* Its lines' own margins and wrapping, over the transcript's for a line (Console.module.css's `.output p`). */
+.card .latest,
+.card .meta,
+.card .words {
+  margin: 0;
+}
+
+.heading {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* The conversations, a row each: the name, how many are new and when, then the latest line, cut to one. */
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.4rem 0.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.row[data-new] {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* The name, over the row's button, which is under all the rest of the row: a tap on it opens its menu. */
+.rowName {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * The row's button: how many are new and when, at the row's right; its hit area (`::after`) the whole row, under the
+ * name, so that a tap anywhere else on the row reads the conversation.
+ */
+.rowButton {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.rowButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.rowButton:focus-visible {
+  outline: none;
+}
+
+.rowButton:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--accent-soft);
+  }
+}
+
+/* How many of a conversation's messages are new: the accent's, as the header's count is. */
+.count {
+  flex: none;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.when {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.card .latest {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Earlier messages, above the first: a link's look, in the card's small face. */
+.earlier {
+  margin: 0 0 0.35rem;
+  font-size: 0.875rem;
+}
+
+/* The messages, each an item: who wrote it, when, and whether it was new; its words; its fold and its menu. */
+.letters {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.letter {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.45rem 2.25rem 0.45rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.letter:first-child {
+  border-top: 0;
+  padding-top: 0.1rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.45rem;
+  font-size: 0.875rem;
+}
+
+.you {
+  font-weight: 600;
+}
+
+/*
+ * The full time, under a pointer that hovers, or as anything of the message has the focus (a tap gives its menu the
+ * focus): a screen reader reads it always, from a copy the eye never sees.
+ */
+.full {
+  display: none;
+}
+
+.letter:focus-within .full {
+  display: inline;
+}
+
+@media (hover: hover) {
+  .letter:hover .full {
+    display: inline;
+  }
+}
+
+.newMark {
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Its words, line breaks and all; folded after about 12 lines, until Show the rest. */
+.words {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.words[data-folded] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 12;
+  line-clamp: 12;
+}
+
+.fold {
+  justify-self: start;
+  font-size: 0.875rem;
+}
+
+/* The message's menu, "…", at its top right. */
+.letterMenu {
+  position: absolute;
+  top: 0.15rem;
+  right: -0.35rem;
+}
+
+.letter:first-child .letterMenu {
+  top: -0.2rem;
+}
+
+.letterMenu[aria-expanded="true"] {
+  background: var(--accent-soft);
+}
+
+/*
+ * The writing box, in the command line's place while it is open: "To lark", the field, then the hint or the count
+ * and Send and Cancel; clear of a phone's home bar under it, as the command line is (Workspace.module.css).
+ */
+.writing {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.5rem var(--gutter) calc(0.5rem + var(--home-bar, 0px));
+}
+
+.writing p {
+  margin: 0;
+}
+
+.to {
+  font-size: 0.875rem;
+}
+
+/* The field: 16px, so phones do not zoom in; as tall as its words, from three lines to a third of the app. */
+.field {
+  width: 100%;
+  min-height: 4.75rem;
+  max-height: calc(var(--app-height, 100dvh) / 3);
+  padding: 0.5rem 0.6rem;
+  font: 16px/1.4 var(--sans);
+  resize: none;
+  field-sizing: content;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.hint {
+  flex: 1 1 12rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.hint[data-over] {
+  color: var(--error-fg);
+  font-weight: 600;
+}
+
+.buttons {
+  display: flex;
+  flex: none;
+  gap: var(--control-gap);
+  margin-left: auto;
+}
+
+.refusal {
+  font-size: 0.875rem;
+}

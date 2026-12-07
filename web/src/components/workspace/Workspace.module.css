@@ -1,0 +1,514 @@
+/*
+ * Fixed at the top of the page, as tall as what is visible above an on-screen keyboard (viewport.ts keeps the
+ * height, and puts the page back at its top when a phone's browser scrolls it to show a field, whatever the page
+ * says): the page itself never scrolls (global.css). What scrolls is inside, the transcript and the panes.
+ *
+ * The page reaches every edge of the screen (index.html's viewport-fit=cover): what is in it keeps to the screen's
+ * safe area at the sides, clear of a phone's notch in landscape, beside which is the page's background. The header
+ * keeps clear of the status bar. At the foot, the room a phone's home bar takes, where it has one (`--home-bar`), is
+ * defined here, once, for all that reaches the app's foot to keep clear of: the command line (Console.module.css),
+ * and the foot of each pane's scroll box, which its padding there makes room for (the Objects view, the guide, the
+ * tasks, the admin pane and the editor), and the dialog that deletes an account. None while an on-screen keyboard
+ * is up (below), which covers the home bar, and against which they sit.
+ */
+.workspace {
+  --home-bar: env(safe-area-inset-bottom, 0px);
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  height: var(--app-height, 100dvh);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+
+/*
+ * While an on-screen keyboard is up (`data-keyboard`, viewport.ts), at any width, a finger that drags where nothing
+ * scrolls (the header, the tabs, the command line's row) pans nothing, and a pinch still zooms: iOS would pan the
+ * whole page by the drag then, whatever the page's overflow says. With the keyboard closed there is nothing there to
+ * pan, but a view pinched in, which one finger pans as ever. A box that scrolls starts afresh, by the Pointer Events
+ * spec (as Chromium does, tried): the transcript, the panes' scrollers and the editors pan themselves as ever, and
+ * keep their overscroll to themselves at all times (`overscroll-behavior: contain`), so that at their end, or with
+ * nothing to scroll, the page is not panned in their stead. A strip that scrolls sideways (the panes' tabs, the exits
+ * row) scrolls only so while the keyboard is up (`pan-x`): up and down, it pans nothing either.
+ */
+:global(:root[data-keyboard="open"]) .workspace {
+  --home-bar: 0px; /* the keyboard covers the home bar (above) */
+  touch-action: pinch-zoom;
+}
+
+/*
+ * The header: where the page is drawn under the status bar, room for it at the top, in the header's own colour (an
+ * opaque background, so that what shows under the status bar is the header).
+ */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) var(--gutter) 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg);
+  font-size: 0.875rem;
+}
+
+.brand {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/*
+ * How the connection is: on one line whatever it says, cut short with an ellipsis where the header has no room for
+ * all of it (which its title holds), never wrapped, nor wrapping the header (on a narrow screen, below).
+ */
+.status {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.status[data-state="connected"]::before {
+  background: var(--ok);
+}
+
+.status[data-state="disconnected"]::before {
+  background: var(--bad);
+}
+
+/* The account menu, on the player's name: the first of what is on the right. */
+.account {
+  margin-left: auto;
+}
+
+.badge {
+  padding: 0 0.45rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.quota {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.quota[data-full="true"] {
+  color: var(--bad);
+}
+
+.mode {
+  font-size: 0.8125rem;
+}
+
+/* Help, a link to the guides: a control's height, as the buttons beside it are. */
+.help {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+}
+
+.mode[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/*
+ * The header's Messages, which reads them in the console: its word, and on a phone's width its icon instead (below),
+ * its name the same for a screen reader.
+ */
+.messages {
+  font-size: 0.8125rem;
+}
+
+.messages > :global(.icon) {
+  display: none;
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/* How many new messages there are, on the header's Messages: the accent's, where the reports that wait are red. */
+.newCount {
+  display: inline-block;
+  min-width: 1.25rem;
+  margin-left: 0.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/* A pane fetched the first time it is there to show, until it is. */
+.loading {
+  margin: 0;
+  padding: 0.75rem var(--gutter);
+  color: var(--muted);
+}
+
+/* One that did not load: what to do, then Reload under it. */
+.notLoaded p {
+  margin: 0 0 0.75rem;
+}
+
+/* How many reports wait, on the Admin tab, or on Build while playing. */
+.count {
+  display: inline-block;
+  min-width: 1.25rem;
+  margin-left: 0.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--bad);
+  color: var(--on-bad);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/* The terms have changed: a slim banner under the header, over the console and the panes. */
+.terms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.3rem var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  font-size: 0.875rem;
+}
+
+.terms p {
+  margin: 0;
+}
+
+.terms a {
+  color: inherit;
+}
+
+.terms button {
+  font-size: 0.8125rem;
+}
+
+.tabs {
+  display: none;
+}
+
+/* Playing: the console alone, centred, in a column as wide as the player chose (`--play`, from layout.ts):
+   Comfortable, 50rem of text and its gutters, until they choose, with the grip beside the command line. No
+   borders at its edges: the text is the column. */
+.workspace[data-mode="play"] .panes {
+  display: block;
+  overflow: hidden;
+}
+
+.workspace[data-mode="play"] .console {
+  width: 100%;
+  max-width: var(--play, calc(50rem + 2 * var(--gutter)));
+  height: 100%;
+  margin-inline: auto;
+}
+
+/* Building: the columns shown, each side one as wide as it was dragged to (`--columns`, from layout.ts). */
+.panes {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--columns, minmax(16rem, 22rem) minmax(16rem, 1fr) minmax(24rem, 1.15fr));
+}
+
+.pane {
+  position: relative; /* for a side column's edge, which resizes it */
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A rule between the columns: on the side columns' inner edges, once where they meet. */
+.left {
+  border-right: 1px solid var(--rule);
+}
+
+.right {
+  border-left: 1px solid var(--rule);
+}
+
+.panes[data-columns="left right"] .right {
+  border-left: 0;
+}
+
+.panes[data-columns="left"] .left {
+  border-right: 0;
+}
+
+.panes[data-columns="right"] .right {
+  border-left: 0;
+}
+
+/*
+ * Two columns: the console on the left, and the side column on the right, either side column's pane (the other
+ * hidden) with the tabs of both, its rule on its left, beside the console; alone, it takes the width, with none.
+ */
+.panes[data-paired] .console {
+  order: -1;
+}
+
+.panes[data-paired] .left {
+  border-right: 0;
+  border-left: 1px solid var(--rule);
+}
+
+.panes[data-columns="side"] .left,
+.panes[data-columns="side"] .right {
+  border-left: 0;
+}
+
+/* A pane with tabs of its own: the tabs, then what the chosen one shows. */
+.stacked {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The tabs, in a line, which scrolls if it must: with two columns, the side column has all five. */
+.paneTabs {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+  padding: 0 calc(var(--gutter) - 0.5rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-bottom: 1px solid var(--rule);
+  scrollbar-width: thin;
+}
+
+/* While the keyboard is up, sideways only: a finger dragged up or down across them pans nothing (`.workspace`). */
+:global(:root[data-keyboard="open"]) .paneTabs {
+  touch-action: pan-x pinch-zoom;
+}
+
+/* A pane's tab: a primary control, the largest size. */
+.paneTab {
+  flex: none;
+  min-height: var(--control-lg);
+  white-space: nowrap;
+  padding: 0.4rem 0.5rem 0.35rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.8125rem;
+}
+
+.paneTab[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+}
+
+/*
+ * The editor's tabs, one for each verb or text open, under the pane's tabs: a row of `.paneTabs`, so that it scrolls
+ * sideways as they do, and gives way with them while a keyboard is up. Each is its label, in the code's face, and its
+ * × beside it; the tab shown is marked under both.
+ */
+.editorTabs {
+  gap: 0;
+}
+
+.editorTab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+}
+
+.editorTab[data-active] {
+  border-bottom-color: var(--accent);
+}
+
+/* What a tab has open, a verb or a text: a secondary control, as its × is. */
+.editorTab .paneTab {
+  min-height: var(--control);
+  padding-right: 0.15rem;
+  border-bottom: 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.editorTab .tabClose {
+  width: var(--control-min);
+  min-width: var(--control-min);
+}
+
+/* A tab's editor, which fills the editor's panel, as the editor alone did. */
+.editorPanel {
+  height: 100%;
+}
+
+/*
+ * One pane at a time, chosen with the tabs: on a phone's width, or wherever the Layout menu's Columns says 1 (the
+ * workspace's `data-count`, from Workspace.tsx).
+ */
+.workspace[data-count="1"] .tabs {
+  display: flex;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* A column's tab: a primary control, the largest size. */
+.tab {
+  flex: 1;
+  min-height: var(--control-lg);
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+}
+
+.workspace[data-count="1"] .panes {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace[data-count="1"] .left,
+.workspace[data-count="1"] .right {
+  border-inline: 0;
+}
+
+.workspace[data-count="1"] .pane[data-active="false"] {
+  display: none;
+}
+
+/* Narrow screens: the header wraps, where what is on it does not fit on a line (a quota beside a long name, or a
+   wizard's, building), though never for what the status says, which is cut short instead; and playing, the console
+   is as wide as the screen, whatever width was chosen for a wider one. */
+@media (max-width: 1000px) {
+  .bar {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+
+  /*
+   * As the header's line is filled, the status counts for the room "Connected" takes, its dot and all (its
+   * flex-basis), whatever it says: so the header's lines are the same connected or not, and what is longer is cut
+   * short rather than pushing the rest onto another line. Then it takes the room its line has left, before the
+   * account menu.
+   */
+  .status {
+    flex: 1 1 6em;
+  }
+
+  .workspace[data-mode="play"] .console {
+    max-width: none;
+  }
+}
+
+/*
+ * A phone's width: the header is one row, its status and its buttons together, so that the panes have the height
+ * a second row took. Its name, the badge and the count of objects are left out (the account menu says the grant and
+ * the quota, at every width), and its buttons' sides are a little narrower. The status takes what room is left:
+ * cut short where there is too little, and its dot alone where there is less still (below). The player's name keeps
+ * its width, up to almost half the row, and is cut short past that, rather than the row wrap.
+ */
+@media (max-width: 640px) {
+  .bar {
+    flex-wrap: nowrap;
+    gap: var(--control-gap);
+  }
+
+  .bar :global(.button) {
+    padding-inline: 0.5rem;
+  }
+
+  .brand,
+  .badge,
+  .quota {
+    display: none;
+  }
+
+  /* The header's Messages, a tray rather than its word, so that the row keeps the status its room. */
+  .messages > :global(.icon) {
+    display: block;
+  }
+
+  .messagesWord {
+    display: none;
+  }
+
+  .status {
+    flex-shrink: 100;
+    container-type: inline-size;
+  }
+
+  .account {
+    flex: none;
+    max-width: 45%;
+  }
+}
+
+/* The status with less room than "Connected", on a phone's width: its dot alone, the colour of the connection, its
+   words in its title, and said to a screen reader as ever. */
+@container (max-width: 6em) {
+  .statusText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/*
+ * While an on-screen keyboard is up (`data-keyboard`, viewport.ts) and the app is short (`data-short`: less than
+ * 600px of it visible, as on a phone upright or an iPad on its side), at any width, the chrome gives way to what is
+ * typed in, which has what is visible above the keyboard to itself: the header (both its lines, where it wraps), the
+ * banner of changed terms, the column tabs and the panes' own tabs are not shown. In columns, that is the tabs of
+ * every column that has them: the objects' and the editor's, or with two columns the side column's, which has them
+ * all; the columns keep their widths, and their edges still resize them. An iPad upright has room above its keyboard
+ * for the chrome, and keeps it. The console keeps its exits and its command line, and the editor its header, with
+ * Save and Close; and all of it is back the moment either flag is cleared. But the header stays while it has the
+ * focus: its menus have fields (a password, pronouns, a passkey's name, and the dialog that deletes an account),
+ * typed in there. With no header, the panes keep clear of the status bar themselves, where the page is drawn under
+ * it (an app on the home screen), whatever the width. CSS alone, so that nothing is rendered anew as the flags come
+ * and go; and no transition, so that nothing is animated as they do.
+ */
+:global(:root[data-keyboard="open"][data-short]) .bar:not(:focus-within),
+:global(:root[data-keyboard="open"][data-short]) .terms,
+:global(:root[data-keyboard="open"][data-short]) .workspace .tabs,
+:global(:root[data-keyboard="open"][data-short]) .paneTabs {
+  display: none;
+}
+
+:global(:root[data-keyboard="open"][data-short]) .bar:not(:focus-within) ~ .panes {
+  padding-top: env(safe-area-inset-top, 0px);
+}

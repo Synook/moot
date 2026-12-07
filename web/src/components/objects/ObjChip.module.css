@@ -1,0 +1,83 @@
+/*
+ * A chip: a compact pill, its number and its name. What shows is the pill, drawn behind them (`::before`); its hit
+ * area is a control's height (global.css), the pill inset from it above and below. Drawn so, its ends are round at
+ * any height: drawn inside a border transparent above and below and not at the sides, they came out elliptical.
+ *
+ * The number and the name share a baseline: a grid of one row, its two columns aligned by baseline, the row
+ * centred in the hit area. A flex box that centred each of them did not: the number is a smaller monospace face,
+ * whose box, centred, puts its baseline higher than the name's by the difference in the faces' ascents, a pixel or
+ * so here and more with the fallback faces a test browser draws with. The number's column is as wide as it is, so
+ * it is always shown, and the name's gives way, cut short with an ellipsis.
+ */
+.chip {
+  position: relative;
+  isolation: isolate; /* the pill behind the number and the name, in front of what the chip is on */
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, auto);
+  align-items: baseline;
+  align-content: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: var(--control-min); /* cut short to its number, it is still the least size wide */
+  min-height: var(--control);
+  padding: 0.3125rem 0.5em;
+  border: 0;
+  border-radius: 999px; /* the keyboard's ring, round the hit area */
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.875em;
+  line-height: 1.55;
+  text-align: left;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: 0.3125rem 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+button.chip {
+  cursor: pointer;
+}
+
+/* Under a pointer that hovers only: a touch screen would keep the hover after the tap. */
+@media (hover: hover) {
+  button.chip:hover::before {
+    box-shadow: inset 0 0 0 1px var(--accent);
+    background: var(--accent-soft);
+  }
+}
+
+.id {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+/* In a grid the space between the number and the name is not drawn: a margin keeps them apart. */
+.name {
+  min-width: 0;
+  margin-left: 0.35em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact {
+  font-size: 0.8em;
+}
+
+.compact .name {
+  max-width: 9em;
+}
+
+.chip[data-gone] {
+  color: var(--muted);
+  text-decoration: line-through;
+}

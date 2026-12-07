@@ -1,0 +1,225 @@
+/*
+ * A name the world marks, in a line of its text (Parts.tsx): a background on the name itself, so that it follows the
+ * name onto each line it wraps onto (each piece with its own ends, `box-decoration-break`), and covers the spaces a
+ * name is padded with. A player's is firm, with an edge under it; a thing's, an exit's or a room's is quieter. Both
+ * light enough to read past, in the line's own font. A mark is no text, so a copy leaves it out.
+ *
+ * Its padding above and below is whole pixels: none above, one below. A fraction of a pixel there (0.05em, 0.8px)
+ * moved its words off the line's baseline as Chromium painted them, though they were laid out on it: by as much as
+ * a pixel, mostly down, on some lines and not on others, so that in its mark they sat low. With none above, the font
+ * leaves about as much room over the capitals as under the baseline, and the pixel below is a player's edge: their
+ * name sits centred in the tint above it, and a thing's a little higher, which lifts its lowercase letters. Padding
+ * on a name in a line changes neither the line's height nor where the name wraps.
+ */
+.mark {
+  padding: 0 0.15em 1px;
+  border-radius: 3px;
+  background: var(--name-thing);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.mark[data-part="player"] {
+  background: var(--name-player);
+  box-shadow: inset 0 -1px 0 var(--name-player-edge);
+}
+
+.name {
+  cursor: pointer;
+}
+
+/*
+ * A card's heading, its room's name (Parts.tsx's `CardParts`): plain, in the heading's own bold, with no mark, since
+ * the heading is always the room. It opens the room's menu as a marked name does, and shades as one does under a
+ * pointer and while its menu is open.
+ */
+.plain {
+  border-radius: 3px;
+}
+
+/*
+ * The fold of a long line of a card: "and 23 more", in the line's own words and face, underlined as a link is, which
+ * shows the rest of the line. It breaks no line of its own.
+ */
+.fold {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .fold:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.fold:focus-visible {
+  outline-offset: 1px;
+}
+
+/*
+ * A link: a verb's own words, pointing at an object. Underlined in the accent's colour, as a link is, and with no
+ * mark, since only a mark promises the object's real name.
+ */
+.link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+/* The focus ring, close round the name, so that it covers no line above or below. */
+.name:focus-visible,
+.link:focus-visible {
+  outline-offset: 1px;
+}
+
+/* The dot of how a player is, in their mark, kept on a line with the first word of the name. */
+.together {
+  white-space: nowrap;
+}
+
+/* Under a pointer that hovers, the name it is over a shade darker; not on a touch screen, where it would stay so. */
+@media (hover: hover) {
+  .name:hover {
+    box-shadow: inset 0 0 0 100vmax rgb(128 128 128 / 0.14);
+  }
+
+  .name[data-part="player"]:hover {
+    box-shadow:
+      inset 0 -1px 0 var(--name-player-edge),
+      inset 0 0 0 100vmax rgb(128 128 128 / 0.14);
+  }
+
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* The name a menu is open for, marked as under a pointer. */
+.name[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 100vmax rgb(128 128 128 / 0.16);
+}
+
+.name[data-part="player"][aria-expanded="true"] {
+  box-shadow:
+    inset 0 -1px 0 var(--name-player-edge),
+    inset 0 0 0 100vmax rgb(128 128 128 / 0.16);
+}
+
+.link[aria-expanded="true"] {
+  text-decoration-thickness: 2px;
+}
+
+/*
+ * A name's menu: over the transcript, by the name, as wide as it needs and no wider than the transcript leaves it,
+ * its items rows of a control's height, as every menu's are (global.css's `.menu`). The same on every device.
+ */
+.menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  min-width: 11rem;
+  max-width: min(22rem, calc(100% - 16px));
+  max-height: 100%;
+  padding: 0.3rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+  font-size: 0.875rem;
+}
+
+.menu:focus {
+  outline: none;
+}
+
+/* Its first line: the object's real name, marked as in a line, then what it is and its number. */
+.head {
+  margin: 0;
+  padding: 0.25rem 0.5rem 0.4rem;
+  border-bottom: 1px solid var(--rule);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* Why it offers nothing to type: a question waits, or the terms. */
+.note {
+  margin: 0;
+  padding: 0.35rem 0.5rem 0.15rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.items {
+  display: grid;
+  gap: 0.125rem;
+  padding-top: 0.25rem;
+}
+
+.item {
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.item code {
+  font: 0.8125rem/1.4 var(--mono);
+}
+
+/*
+ * More…, last of the menu while playing, and what it shows under it, the rest of the menu: under a rule, which parts
+ * them from the world's commands above; More… with a chevron at its end, down while what it keeps is hidden and up
+ * while it shows. The same on every device.
+ */
+.rest,
+.kept {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.rest {
+  margin-top: 0.125rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.rest:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.more {
+  gap: 0.5rem;
+}
+
+.more > svg {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  margin-left: auto;
+  color: var(--muted);
+  transform: rotate(90deg);
+}
+
+.more[aria-expanded="true"] > svg {
+  transform: rotate(-90deg);
+}

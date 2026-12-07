@@ -1,0 +1,383 @@
+/*
+ * The pane, which scrolls: room at its foot for a phone's home bar (Workspace.module.css). It holds the menu of a
+ * name a report names, among what scrolls (Parts.tsx's `MenuName`).
+ */
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem var(--gutter) calc(0.75rem + var(--home-bar, 0px));
+  font-size: 0.9375rem;
+}
+
+.pane p {
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.head h2 {
+  font-size: 1rem;
+}
+
+/* Each of Players, Invitations, Reports and Settings: its title, then what it has. */
+.section {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sectionHead {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.settings {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.settings > label:first-of-type {
+  font-size: 0.875rem;
+}
+
+.number {
+  max-width: 8rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+}
+
+.check input {
+  margin: 0;
+}
+
+.check:has(input:disabled) {
+  color: var(--muted);
+}
+
+/* A checkbox for each grant, side by side where there is room. */
+.grants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+}
+
+.grantsCell {
+  min-width: 8rem;
+}
+
+.grantsCell .check {
+  font-size: 0.8125rem;
+}
+
+.fieldset {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.875rem;
+}
+
+.fieldset legend {
+  margin-bottom: 0.2rem;
+  padding: 0;
+}
+
+/*
+ * What new players are made from and start with: one column, each part under the one before, as wide as the form,
+ * whatever its width. Its chips wrap, each cut short rather than wider than the form (ObjectBrowser.module.css).
+ */
+.newPlayers {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.newPlayers > label,
+.subhead {
+  margin-top: 0.35rem;
+}
+
+/* Why a choice will not do now, as the server says, and what new players get meanwhile. */
+.choiceProblem {
+  font-size: 0.8125rem;
+  color: var(--error-fg);
+}
+
+.addFeature {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.status {
+  font-size: 0.875rem;
+}
+
+.status[data-tone="ok"] {
+  color: var(--ok);
+}
+
+.status[data-tone="error"] {
+  color: var(--error-fg);
+}
+
+/* Who last locked or unlocked the core, and when; and the rest of the changes, folded under Earlier changes. */
+.coreChange {
+  font-size: 0.875rem;
+}
+
+.earlier {
+  font-size: 0.875rem;
+}
+
+.earlier summary {
+  color: var(--accent);
+}
+
+.changes {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+}
+
+/* A player's names before, under their name in the Players table, small and muted, on a line of their own. */
+.former {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: normal;
+}
+
+/*
+ * The players: as wide as what is in it, at least the pane's width, so that on a narrow one its box scrolls
+ * sideways (`.tableBox`) rather than squeezing each cell's text onto lines of a word or two. Each cell is one line,
+ * dates and statuses and all, so the header's rule and each row are one line too. The separate borders are each
+ * cell's own, so that the player's column keeps its rule as it stays at the left (below).
+ */
+.table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  padding: 0.35rem 0.5rem 0.35rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+/*
+ * A row's line, in every cell, is a control's height, its text in the middle of it: the player's chip, a checkbox and
+ * its label, a field and a button are each a control's height, their text in the middle too, so that all of the row
+ * reads on one line. Each cell's content starts at its top, so that what goes under a line (a refusal, the quota's
+ * form) leaves the rest of the row where it is.
+ */
+.table tbody th,
+.table tbody td {
+  line-height: var(--control);
+}
+
+/*
+ * What came of something done in a cell, under its line (a refusal, say): it may wrap, at a width of its own. It, the
+ * quota's form, the dialog that deletes an account (its text and its form) and the fields have the page's own lines.
+ */
+.table td p {
+  min-width: 12rem;
+  max-width: 24rem;
+  white-space: normal;
+}
+
+.table td p,
+.table td form,
+.table td input {
+  line-height: 1.5;
+}
+
+/*
+ * The player, at the left of each row, stays in view as the table scrolls sideways: whose row it is, readable. It lies
+ * over what passes under it, so it is as wide as the box keeps clear of it (`--player`, below), whatever the names: a
+ * long one is cut short, all of it in its chip's title.
+ */
+.table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: var(--player);
+  min-width: var(--player);
+  max-width: var(--player);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/*
+ * Its chip, beside the status dot: as wide as is left, its name cut short with an ellipsis. As tall as the line, a
+ * control's height, it fills it from its top, its text in the middle, level with the rest of the row's.
+ */
+.table th:first-child > :last-child {
+  max-width: calc(100% - 1em);
+  vertical-align: top;
+}
+
+.table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.table tbody th {
+  font-weight: normal;
+}
+
+.quota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.45rem;
+}
+
+.quota [data-full="true"] {
+  color: var(--bad);
+}
+
+.quotaForm {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.quotaForm input {
+  display: inline-block;
+  width: 7rem;
+  padding-block: 0.2rem;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.objects {
+  min-width: 9rem;
+}
+
+/* In a cell, on one line, as the rest of the row is: the grants side by side, and a quota beside its link. */
+.table .grants,
+.table .quota {
+  flex-wrap: nowrap;
+}
+
+/* A label with a link beside it: the terms, and View. */
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.labelRow a {
+  color: var(--accent);
+}
+
+.terms {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+/*
+ * The players, across the pane: sideways, where a column cannot hold them all, as a side column cannot at a desktop's
+ * width either. What it scrolls into view, a control focused (with Tab, or as a click finds it), is brought clear of
+ * the player's column, which would otherwise lie over it, unseen and not to be clicked: the box keeps the column's
+ * width clear at its left (`scroll-padding-left`), as the column is wide.
+ */
+.tableBox {
+  --player: 9rem;
+  flex: none; /* in the pane's column, as tall as the table: a box that scrolls would shrink */
+  overflow-x: auto;
+  overscroll-behavior-x: contain; /* up and down, the pane scrolls as ever */
+  scroll-padding-left: var(--player);
+}
+
+/* An account's controls, small, on one line: Disabled and why, then Boot, Export and Delete. */
+.account > * + * {
+  margin-top: 0.3rem;
+}
+
+.accountLine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account .check {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.account .buttons {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+}
+
+.account .buttons :global(.button) {
+  padding: 0.05rem 0.45rem;
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+/* Disabled, and why, side by side: Enter in the field saves it. */
+.disable {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.reason {
+  flex: none;
+  width: 10rem;
+  padding: 0.15rem 0.35rem;
+  font-size: 0.8125rem;
+}
+
+/* What came of deleting a player's account. */
+.deleted {
+  font-size: 0.875rem;
+  color: var(--ok);
+}
+
+.done {
+  font-size: 0.8125rem;
+  color: var(--ok);
+}

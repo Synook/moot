@@ -1,0 +1,81 @@
+/* A list as its items, which wrap; a dict as rows of key: value; and how many more there are. */
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.3rem;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items > li {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* An item that is not a chip or a marker has a box of its own, so that where one ends is plain. */
+.items > li:not([data-kind="obj"], [data-kind="null"]) {
+  padding: 0 0.4em;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--bg-sunken);
+  font-size: 0.875em;
+  line-height: 1.55;
+}
+
+.items > li code {
+  font-size: 0.95em;
+}
+
+.dict {
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  gap: 0.1rem 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+
+.entry {
+  display: contents;
+}
+
+.dict dt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.dict dt::after {
+  content: ":";
+}
+
+.dict dd {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.moreItems {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}

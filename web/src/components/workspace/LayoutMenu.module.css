@@ -1,0 +1,200 @@
+.menu {
+  position: relative;
+}
+
+.toggle {
+  padding-block: 0.1rem;
+  font-size: 0.8125rem;
+}
+
+.toggle[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: 0.6rem 1.25rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  font-size: 0.875rem;
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.column legend {
+  margin-bottom: 0.2rem;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.check input {
+  margin: 0;
+}
+
+.check:has(input:disabled) {
+  color: var(--muted);
+}
+
+/* While playing: the widths of the console's text, each with how wide it is. */
+.popover[data-playing] {
+  grid-template-columns: max-content;
+}
+
+.choice {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.size {
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.hint {
+  grid-column: 1 / -1;
+  max-width: 22rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.buttons {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* How many columns the panes are in: across the menu, its choices in a row, and what Auto makes now under them. */
+.columns {
+  grid-column: 1 / -1;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+/* The switch of the row of exits, and what it says of the row, under it: across the menu, building too. */
+.switch {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.switchHint {
+  max-width: 22rem;
+  padding-left: 1.4rem; /* under the label, past the switch */
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* A column's edge, which resizes it: over the column's own border. */
+.resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 5;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resizer[data-side="right"] {
+  right: -1px;
+}
+
+.resizer[data-side="left"] {
+  left: -1px;
+}
+
+.resizer:focus-visible {
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* While playing, the grip at the right of the command line's field, which widens the text on both sides. */
+.grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  width: 0.9rem;
+  border-radius: var(--radius);
+  color: var(--muted);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.grip svg {
+  fill: currentColor;
+}
+
+.grip:focus-visible {
+  background: var(--accent-soft);
+  color: var(--fg);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* A pointer that hovers (not a finger, which would leave the hover behind after a tap): what it is over shows it. */
+@media (hover: hover) {
+  .resizer:hover {
+    background: var(--accent-soft);
+  }
+
+  .grip:hover {
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+}
+
+/* Narrow screens: playing, the console is as wide as the screen, with no grip; and the menu fits the screen. A
+   column's edge is there only where the panes are in columns, as they may be chosen to be. */
+@media (max-width: 1000px) {
+  .grip,
+  .hint {
+    display: none;
+  }
+
+  /* Below the button, where it would be in the flow (top: auto), across the screen but its gutters, beyond a phone's
+     notch. */
+  .popover {
+    position: fixed;
+    top: auto;
+    right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
+    left: calc(var(--gutter) + env(safe-area-inset-left, 0px));
+    margin-top: 0.35rem;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  }
+}

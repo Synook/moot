@@ -1,0 +1,352 @@
+/*
+ * The editor fills its pane, and no more: the code takes what the rest leaves it (`.code`), and where the pane is
+ * too short for the rest and the least of the code (above a keyboard, say), the editor scrolls, rather than running
+ * on under the pane's foot, where the pane cuts it off. At its foot, room for a phone's home bar
+ * (Workspace.module.css).
+ */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem var(--gutter) calc(0.75rem + var(--home-bar, 0px));
+}
+
+.empty {
+  position: relative; /* for Close, where a verb could not be opened */
+  padding: 0.75rem var(--gutter);
+}
+
+.empty h2 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.head {
+  --controls-gap: 0.25rem; /* between the icons at its right */
+  position: relative; /* for Close, at its right */
+  display: grid;
+  gap: 0.15rem;
+  padding-right: var(--control);
+}
+
+/* With Maximize or the menu beside Close, room for both; and with all three, for them all. */
+.head:has(.maximize),
+.head:has(:global(.more-menu)) {
+  padding-right: calc(2 * var(--control) + var(--controls-gap));
+}
+
+.head:has(:global(.more-menu)):has(.maximize) {
+  padding-right: calc(3 * var(--control) + 2 * var(--controls-gap));
+}
+
+/*
+ * "…" (Delete), Maximize (or Restore) and Close: icons (icons.tsx) at the top right of the header, which leaves room
+ * for them, a little apart, so that their hit areas do not touch.
+ */
+.controls {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.4rem;
+  display: flex;
+  gap: var(--controls-gap);
+}
+
+/* Where a verb could not be opened, Close alone, at the pane's top right. */
+.empty > .close {
+  position: absolute;
+  top: 0.45rem;
+  right: calc(var(--gutter) - 0.4rem);
+}
+
+.title {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.dirty {
+  color: var(--accent);
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/*
+ * While an on-screen keyboard is up and the app is short, at any width (as the workspace's chrome gives way:
+ * Workspace.module.css), the header is its title row alone, for the code's sake: the owner, the perms and the badge
+ * are back as the keyboard goes. Both editors', the verb's and the text's.
+ */
+:global(:root[data-keyboard="open"][data-short]) .head > .meta {
+  display: none;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+/*
+ * The commands' row, which folds and opens them (VerbEditor.tsx): Commands, after a chevron, which points right while
+ * they are folded and down while they are open. Folded, the row is the toggle, end to end, with the patterns the verb
+ * has after Commands, on one line, cut short at its end; open, the field's hint is beside it.
+ */
+.commandsRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.1rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+}
+
+.commandsToggle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: var(--control);
+  padding: 0.2rem 0.4rem 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.commandsToggle[aria-expanded="false"] {
+  flex: 1;
+}
+
+.commandsToggle::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline: 0.1rem 0.05rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+
+.commandsToggle[aria-expanded="true"]::before {
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+
+.commandsSummary {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commandsHint {
+  color: var(--muted);
+}
+
+/* Inherit, at the row's end, where the verb overrides one: pressed while it inherits its commands. */
+.inherit {
+  flex: none;
+  margin-left: auto;
+}
+
+/*
+ * As many lines as the commands have, up to six (its rows); in a short editor, fewer, down to two, rather than
+ * nothing at all: a field scrolls its own text, so it would otherwise give all its height away.
+ */
+.commands {
+  min-height: calc(3em + 0.8rem + 2px);
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.viewing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  font-size: 0.875rem;
+}
+
+.viewingButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/*
+ * The code, in its border: what the rest of the editor leaves it, which it scrolls in itself, keeping the line typed
+ * in view. At least 12rem, or 40% of what is visible where that is less (above a keyboard), so that its foot, and
+ * the line typed, stay above the pane's foot.
+ */
+.code {
+  flex: 1;
+  min-height: min(12rem, calc(0.4 * var(--app-height, 100dvh)));
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.code :global(.code-editor) {
+  height: 100%;
+}
+
+.code:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Save, Format, Check and the history: the editor's own row, of primary and frequent controls, the largest size. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--control-gap);
+}
+
+.toolbar > :global(.button) {
+  min-height: var(--control-lg);
+}
+
+.history {
+  flex: 0 1 16rem;
+  min-width: 9rem;
+}
+
+.history select {
+  min-height: var(--control-lg);
+  padding-block: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.hint {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.hint kbd {
+  padding: 0 0.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font-size: 0.7rem;
+}
+
+/* While an on-screen keyboard is up (`data-keyboard`, viewport.ts), the keys the hint names are not there. */
+:global(:root[data-keyboard="open"]) .hint {
+  display: none;
+}
+
+.status {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.status[data-tone="ok"] {
+  color: var(--ok);
+}
+
+.status[data-tone="error"] {
+  color: var(--error-fg);
+}
+
+.status[data-tone="busy"] {
+  color: var(--muted);
+}
+
+/* The diagnostics, up to 30% of the editor, which they scroll in: their height kept, in a short editor too. */
+.diagnostics {
+  flex: none;
+  max-height: 30%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.diagnostics li + li {
+  border-top: 1px solid var(--rule);
+}
+
+/* A row: what it is, where, the message and its code. The words between them, hidden, take no room in the row. */
+.diagnostic {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .diagnostic:hover {
+    background: var(--accent-soft);
+  }
+}
+
+.severity {
+  min-width: 4.2rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+}
+
+[data-severity="error"] .severity {
+  color: var(--error-fg);
+}
+
+[data-severity="warning"] .severity {
+  color: var(--warning-fg);
+}
+
+[data-severity="info"] .severity,
+[data-severity="hint"] .severity {
+  color: var(--info-fg);
+}
+
+/* Where it is, 2:23, drawn from its data-where: a screen reader and a copy have "line 2, column 23" instead. */
+.where {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.where::before {
+  content: attr(data-where);
+}
+
+.message {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.codeName {
+  font-family: var(--mono);
+  color: var(--muted);
+  font-size: 0.75rem;
+}

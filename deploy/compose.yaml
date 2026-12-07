@@ -1,0 +1,72 @@
+# Run Moot behind Caddy with automatic HTTPS certificates.
+# Copy .env.example to .env beside this file and fill in MOOT_DOMAIN and
+# MOOT_WIZARD_PASSWORD (for initial boot). See docs/deploy.md for details.
+#
+# Persistent data is stored in host directories $MOOT_DATA_DIR and
+# $CADDY_DATA_DIR, which must exist before starting the stack.
+
+name: moot
+
+services:
+  moot:
+    image: ${MOOT_IMAGE:-ghcr.io/synook/moot}:${MOOT_TAG:?set MOOT_TAG in .env}
+    env_file: .env
+    environment:
+      # Fixed by the stack: Moot listens for Caddy, which serves HTTPS and adds X-Forwarded-For.
+      MOOT_DB: /srv/moot/world.sqlite
+      MOOT_HOST: 0.0.0.0
+      MOOT_PORT: "8000"
+      MOOT_TRUST_PROXY: "1"
+      MOOT_HTTPS_ONLY: "1"
+    volumes:
+      - moot-data:/srv/moot
+    init: true # reaps what the Monty workers leave behind
+    mem_limit: ${MOOT_MEM_LIMIT:-700m}
+    stop_grace_period: 30s
+    restart: unless-stopped
+    healthcheck:
+      # Moot answers /api/me with 401 to a request without a session.
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import http.client as h;
+          c = h.HTTPConnection('127.0.0.1', 8000, timeout=5);
+          c.request('GET', '/api/me');
+          raise SystemExit(c.getresponse().status != 401)
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  caddy:
+    image: caddy:2.11
+    depends_on:
+      - moot
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      MOOT_DOMAIN: ${MOOT_DOMAIN:?set MOOT_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  moot-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${MOOT_DATA_DIR:-/srv/moot/data}
+  caddy-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${CADDY_DATA_DIR:-/srv/moot/caddy}
+  caddy-config:
