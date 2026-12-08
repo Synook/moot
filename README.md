@@ -6,6 +6,8 @@ Player code runs inside [Monty](https://github.com/pydantic/monty), Pydantic's s
 
 > **Status:** Early pre-release (`v0.1.0`). Expect rough edges and breaking changes as the project matures.
 
+![Moot browser workspace showing the Objects browser, interactive room console with an object action menu, and the CodeMirror Python verb editor](docs/screenshot.png)
+
 ## Key Features
 
 - **Sandboxed Python verbs:** Players write real Python with attribute syntax (`this.name`, `player.tell(...)`), per-owner permissions, snapshots for `suspend()` / `ask()` / `confirm()`, and per-task CPU, memory, and suspension budgets.
