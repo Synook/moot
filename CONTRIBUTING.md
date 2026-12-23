@@ -1,6 +1,11 @@
 # Contributing to Moot
 
-Thanks for your interest in contributing to Moot! This guide covers local setup, architecture, coding standards, and how to submit changes.
+Thanks for your interest in contributing to Moot! This guide covers local setup, architecture, coding standards, and how to submit changes. Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Before You Start
+
+- **Bug fixes and small improvements:** go ahead and open a PR.
+- **Breaking changes, new dependencies, and large features:** open an issue first, so the approach can be agreed before you build it.
 
 ## Prerequisites
 
@@ -47,6 +52,8 @@ Moot is organized into cleanly layered packages:
 
 ## Running Checks & Tests
 
+After the local setup above, `make check` from the repository root runs every check CI runs. To run them one at a time:
+
 ### Backend
 
 ```bash
@@ -62,7 +69,7 @@ uv run pytest -q             # test suite
 npm run lint                 # TypeScript type check + ESLint
 npm test                     # Vitest + Testing Library unit tests
 npm run build                # production build
-npm run e2e                  # full-stack Chromium E2E test (Playwright)
+npm run e2e                  # full-stack Chromium E2E test (needs Playwright, installed separately; not run in CI)
 ```
 
 ## Security-Boundary Rules
@@ -83,7 +90,10 @@ Because Moot runs untrusted player code:
 
 1. Fork the repository and create a topic branch from `main`.
 2. Keep PRs focused on a single concern.
-3. Ensure all backend and frontend checks pass locally before opening the PR.
+3. Ensure `make check` passes locally before opening the PR.
 4. Update relevant documentation in the same PR when changing architecture, APIs, or behavior.
+5. Add an entry under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for changes that players or self-hosters will notice.
+6. Give the PR a short, imperative title (e.g., "Upgrade Node.js to 26 LTS"), and fill in the PR template with what changed and why. PRs are squash-merged into a single commit on `main`.
+7. The `test` and `web` CI jobs must pass before a PR can be merged.
 
 For security vulnerabilities, see [SECURITY.md](SECURITY.md) instead of opening a public PR or issue.

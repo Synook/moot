@@ -21,6 +21,7 @@ See [docs/design.md](docs/design.md) for architecture and rationale, [docs/host-
 - **Sandbox values**: Only JSON values, object references (`{"__obj__": id}`), and `Text` values (`{"__text__": [parts]}`) cross the sandbox boundary.
 - **Prelude builtins**: Every new prelude builtin must also be declared in `BUILTIN_STUBS` (`moot/runtime/stubs.py`) and given a multi-word name unlikely to collide with player variables (e.g., `make_text`, `name_of`, `english_list`).
 - **Resource limits vs exceptions**: Resource limits abort the entire task; only normal exceptions cross verb call frames. `fail()` raises `Failure` (a `SystemExit` alias), which `except Failure` catches and `except Exception` does not.
+- **Core library versions**: Changing any object or verb in `moot/core/` or `moot/bundled/` requires bumping its version and recording the new fingerprints (enforced by tests).
 - **Tests required**: Every change ships with tests—especially anything touching the runtime, rewriter, or permission checks.
 - **Keep docs in sync**: Update architecture docs in the same PR when changing system behavior.
 
@@ -29,7 +30,24 @@ See [docs/design.md](docs/design.md) for architecture and rationale, [docs/host-
 - **Player-facing text** must follow [docs/writing.md](docs/writing.md) (enforced by `tests/docs/test_writing.py`).
 - **Code comments, docstrings, and developer docs** should be concise, plain modern technical English. Keep module docstrings short (what the module owns and its main entrypoints) and place deep design rationale in `docs/`. Explain *why* and non-obvious invariants rather than restating code or narrating past commits.
 
+## Submitting Changes
+
+Follow the pull request steps in [CONTRIBUTING.md](CONTRIBUTING.md#pull-requests). In particular:
+
+- Work on a topic branch and open a PR. Never push directly to `main`.
+- Keep each PR to one concern, and put unrelated fixes in their own PR.
+- Run `make check` before opening the PR. It runs every check CI runs.
+- Ask before making a breaking change or adding a dependency.
+- Write commits, PRs, and issues for public readers: say what changed and why, and leave out secrets, private hostnames, and links others can't open.
+- Report vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes, never in a public issue or PR.
+
 ## Common Commands
+
+All checks (from repo root, after installing both sets of dependencies below):
+
+```bash
+make check                 # every backend and frontend check CI runs
+```
 
 Backend (from repo root):
 
@@ -37,7 +55,8 @@ Backend (from repo root):
 uv sync --group dev        # install Python dependencies
 uv run pytest -q           # run Python tests
 uv run ruff check .        # lint Python
-uv run ruff format .       # format Python
+uv run ruff format .       # format Python (CI runs it with --check)
+uv run pyright             # type-check Python
 ```
 
 Frontend (from `web/`):
